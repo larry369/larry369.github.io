@@ -53,7 +53,7 @@ title: "賴彥廷"
 <div class="timeline-home">
 <div class="timeline-item-home">
 <span class="period">2025/7 ~ 現在</span>
-<h4>寶成工業｜軟體工程師</h4>
+<h4>寶成工業｜資深軟體工程師</h4>
 <p>開發與維護集團 GSCM 全球供應鏈協作系統，負責 B2B、標案、報價等系統開發與維運。</p>
 </div>
 <div class="timeline-item-home">
