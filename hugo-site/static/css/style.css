@@ -123,6 +123,15 @@ body{background:var(--bg);color:var(--text);font-family:'Inter','Noto Sans TC',s
 .timeline-period{font-size:0.78rem;color:var(--accent);font-weight:600}
 .timeline-title{font-size:0.95rem;font-weight:600;margin:2px 0}
 .timeline-desc{font-size:0.85rem;color:var(--text2)}
+.timeline-desc ul{margin:6px 0 0;padding-left:20px}
+.timeline-desc li{font-size:0.83rem;line-height:1.7;margin-bottom:5px}
+.timeline-desc li b{color:var(--text);font-weight:600}
+.highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.highlight-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:20px;transition:all 0.3s}
+.highlight-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.highlight-icon{font-size:1.6rem;margin-bottom:8px}
+.highlight-card h4{font-size:0.95rem;font-weight:700;margin-bottom:6px}
+.highlight-card p{font-size:0.82rem;color:var(--text2);line-height:1.7}
 .skills-list{display:flex;flex-wrap:wrap;gap:8px}
 .skill-tag{font-size:0.82rem;padding:6px 16px;border-radius:980px;background:var(--tag-bg);color:var(--tag-text);font-weight:500}
 
@@ -181,4 +190,5 @@ body{background:var(--bg);color:var(--text);font-family:'Inter','Noto Sans TC',s
     .nav-next{text-align:left}
     .footer-inner{flex-direction:column;gap:8px}
     .projects-grid{grid-template-columns:1fr}
+    .highlights{grid-template-columns:1fr}
 }

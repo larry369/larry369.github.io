@@ -3,9 +3,9 @@ title: "賴彥廷"
 ---
 ## 全端軟體工程師
 
-專注於 **ERP 企業資源規劃**、**MES 製造執行系統** 與 **供應鏈管理系統** 的開發與架構轉型。
+專注於 **ERP 企業資源規劃**、**MES 製造執行系統** 與 **跨國供應鏈系統** 的開發、維運與架構轉型。
 
-擅長從前端到後端的完整系統開發，熟悉 .NET、Java、Angular、React 等技術棧。曾在寶成工業、三久建材等企業負責大型系統開發，具備從零開始建構企業級系統的能力。
+熟悉 .NET、Java、Angular、React 等技術棧，具備從零建構企業級系統的能力。目前於寶成工業以 **Vibe Coding** 模式主導全球 GSCM 供應鏈系統，並帶領 ESB 重構為微服務架構，導入 GitLab CI/CD 與 Kubernetes 雲端原生部署。
 
 ### 技能
 
@@ -39,12 +39,19 @@ title: "賴彥廷"
 <span class="skill-tag">PostgreSQL</span>
 </div>
 <div class="skill-group">
-<h4>DevOps</h4>
+<h4>DevOps / 雲端</h4>
 <span class="skill-tag">Docker</span>
-<span class="skill-tag">K8s</span>
+<span class="skill-tag">Kubernetes</span>
+<span class="skill-tag">CI/CD</span>
 <span class="skill-tag">GCP</span>
 <span class="skill-tag">GitLab</span>
 <span class="skill-tag">GitHub</span>
+</div>
+<div class="skill-group">
+<h4>開發方法</h4>
+<span class="skill-tag">Vibe Coding</span>
+<span class="skill-tag">AI-Assisted</span>
+<span class="skill-tag">微服務架構</span>
 </div>
 </div>
 
@@ -53,17 +60,17 @@ title: "賴彥廷"
 <div class="timeline-home">
 <div class="timeline-item-home">
 <span class="period">2025/7 ~ 現在</span>
-<h4>寶成工業｜資深軟體工程師</h4>
-<p>開發與維護集團 GSCM 全球供應鏈協作系統，負責 B2B、標案、報價等系統開發與維運。</p>
+<h4>寶成工業｜資深軟體開發工程師</h4>
+<p>主導全球 GSCM 供應鏈系統，導入 Vibe Coding、微服務重構與 K8s 雲端原生部署。</p>
 </div>
 <div class="timeline-item-home">
 <span class="period">2024/6 ~ 2025/4</span>
-<h4>三久建材｜軟體工程師</h4>
-<p>立體倉儲串接、自定義審核模組、ERP 與 MES 工單轉換。</p>
+<h4>三久建材｜軟體開發工程師</h4>
+<p>ERP 廠務核心模組、自定義審核機制、立體倉儲視覺化、ERP 與 MES 工單串接。</p>
 </div>
 <div class="timeline-item-home">
 <span class="period">2021/11 ~ 2023/5</span>
-<h4>寶成工業｜軟體工程師</h4>
-<p>MES 全端開發、GitLab 導入、Docker 訓練、RFID 看板系統、前端框架設計。</p>
+<h4>寶成工業｜軟體開發工程師</h4>
+<p>MES 全端開發、RFID 與 SignalR 看板、資料介接 API、GitLab 導入。</p>
 </div>
 </div>
