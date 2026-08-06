@@ -1,29 +1,45 @@
 ---
 title: "賴彥廷"
 ---
-## 全端軟體工程師
+<div class="hero">
+    <p class="hero-eyebrow">全端軟體工程師 · MES / ERP / 跨國供應鏈</p>
+    <h1 class="hero-title">打造穩定、高效<br>的企業級系統</h1>
+    <p class="hero-sub">賴彥廷 <span class="accent">Larry Lai</span></p>
+    <p class="hero-desc">從工廠端第一線的 MES，到支撐全球營運的供應鏈平台。橫跨 .NET 與 Java 兩大生態系，以 AI 輔助開發（Vibe Coding）主導架構設計，將業務痛點轉化為穩定運作的系統。</p>
+    <div class="hero-actions">
+        <a class="btn btn-primary" href="/projects/">瀏覽專案作品</a>
+        <a class="btn btn-ghost" href="/about/">關於我</a>
+    </div>
+    <div class="hero-chips">
+        <span class="chip chip-accent">Vibe Coding</span>
+        <span class="chip">.NET</span>
+        <span class="chip">Java · Spring Boot</span>
+        <span class="chip">React · Next.js</span>
+        <span class="chip">Kubernetes</span>
+        <span class="chip">CI/CD</span>
+    </div>
+</div>
 
-專注於 **ERP 企業資源規劃**、**MES 製造執行系統** 與 **跨國供應鏈系統** 的開發、維運與架構轉型。
+<div class="section-title">關於我</div>
 
-熟悉 .NET、Java、Angular、React 等技術棧，具備從零建構企業級系統的能力。目前於寶成工業以 **Vibe Coding** 模式主導全球 GSCM 供應鏈系統，並帶領 ESB 重構為微服務架構，導入 GitLab CI/CD 與 Kubernetes 雲端原生部署。
+<p class="section-lead">我是彥廷，來自彰化大村 — 一個以巨峰葡萄聞名的小鎮。專注於 <b>MES 製造執行系統</b>、<b>ERP 企業資源規劃</b>，與大型<b>跨國供應鏈系統</b>的開發、維運與架構轉型。目前於寶成工業以 Vibe Coding 模式主導全球 GSCM 供應鏈系統。</p>
 
-### 技能
+<div class="section-title">技能</div>
 
 <div class="skills-grid-home">
 <div class="skill-group">
 <h4>程式語言</h4>
 <span class="skill-tag">C#</span>
-<span class="skill-tag">JAVA</span>
+<span class="skill-tag">Java</span>
 <span class="skill-tag">JavaScript</span>
 <span class="skill-tag">TypeScript</span>
-<span class="skill-tag">jQuery</span>
 </div>
 <div class="skill-group">
 <h4>後端框架</h4>
 <span class="skill-tag">.NET</span>
 <span class="skill-tag">Spring Boot</span>
 <span class="skill-tag">SignalR</span>
-<span class="skill-tag">Quartz.NET</span>
+<span class="skill-tag">微服務架構</span>
 </div>
 <div class="skill-group">
 <h4>前端框架</h4>
@@ -51,11 +67,11 @@ title: "賴彥廷"
 <h4>開發方法</h4>
 <span class="skill-tag">Vibe Coding</span>
 <span class="skill-tag">AI-Assisted</span>
-<span class="skill-tag">微服務架構</span>
+<span class="skill-tag">Domain-Driven</span>
 </div>
 </div>
 
-### 工作經歷
+<div class="section-title">工作經歷</div>
 
 <div class="timeline-home">
 <div class="timeline-item-home">

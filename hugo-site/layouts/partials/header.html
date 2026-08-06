@@ -10,10 +10,12 @@
             <a href="{{ .URL }}" {{ if $.IsMenuCurrent "main" . }}class="active"{{ end }}>{{ .Name }}</a>
             {{ end }}
         </div>
-        <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">&#x1F319;</button>
-        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
-            <span></span><span></span><span></span>
-        </button>
+        <div class="nav-right">
+            <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">&#x1F319;</button>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </div>
     <div class="mobile-menu" id="mobileMenu">
         {{ range .Site.Menus.main }}
