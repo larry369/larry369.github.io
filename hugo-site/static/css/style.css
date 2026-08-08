@@ -51,16 +51,23 @@
     --shadow:0 12px 30px -18px rgba(0,0,0,.6);
     --shadow-lg:0 24px 50px -28px rgba(0,0,0,.7);
 }
+[data-theme="dark"] body{
+    background-image:linear-gradient(rgba(20,22,26,.94),rgba(20,22,26,.94)),url('/images/projects/gscm.jpg');
+}
 
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
-    background:var(--bg);
+    background-color:var(--bg);
+    background-image:linear-gradient(rgba(250,248,245,.94),rgba(250,248,245,.94)),url('/images/projects/gscm.jpg');
+    background-size:cover;
+    background-position:center top;
+    background-attachment:fixed;
     color:var(--text);
     font-family:var(--font-sans);
     font-size:1rem;
     line-height:1.8;
-    transition:background .35s ease,color .35s ease;
+    transition:background-color .35s ease,color .35s ease;
     -webkit-font-smoothing:antialiased;
     letter-spacing:.01em;
 }
