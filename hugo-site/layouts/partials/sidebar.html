@@ -4,7 +4,7 @@
             <img src="{{ "images/larrylai.png" | relURL }}" alt="{{ .Site.Params.author }}" class="sidebar-avatar" onerror="this.parentElement.innerHTML='<div class=\'sidebar-avatar-fallback\'>LL</div>'">
         </div>
         <h3 class="sidebar-name">{{ .Site.Params.author }}</h3>
-        <p class="sidebar-role">全端軟體工程師 · MES / ERP / 供應鏈</p>
+        <p class="sidebar-role">全端軟體工程師</p>
         <p class="sidebar-bio">從工廠端第一線系統到跨國供應鏈平台，橫跨 .NET 與 Java 生態系。</p>
         <div class="sidebar-social">
             {{ with .Site.Params.social.github }}<a href="{{ . }}" target="_blank" aria-label="GitHub">
@@ -17,8 +17,8 @@
     </div>
 
     <div class="sidebar-desc">
-        {{ if .IsHome }}主導全球 GSCM 供應鏈系統，導入 <b>Vibe Coding</b>、微服務重構與 <b>K8s</b> 雲端原生部署。
-        {{ else }}以 AI 輔助開發（<b>Vibe Coding</b>）主導企業級系統的架構設計與交付。
+        {{ if .IsHome }}負責全球 GSCM 供應鏈系統，導入 <b>Vibe Coding</b>、微服務重構與 <b>K8s</b> 雲端原生部署。
+        {{ else }}以 AI 輔助開發（<b>Vibe Coding</b>）負責企業級系統的架構設計與交付。
         {{ end }}
     </div>
 

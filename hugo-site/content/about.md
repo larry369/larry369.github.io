@@ -3,7 +3,7 @@ title: "關於我"
 ---
 <div class="about-hero">
     <div class="about-avatar-wrap">
-        <img src="{{ "images/larrylai.png" | relURL }}" alt="賴彥廷" class="about-avatar" onerror="this.parentElement.innerHTML='<div class=\'about-avatar-fallback\'>LL</div>'">
+        <img src="/images/larrylai.png" alt="賴彥廷" class="about-avatar" onerror="this.parentElement.innerHTML='<div class=\'about-avatar-fallback\'>YL</div>'">
     </div>
     <div class="about-info">
         <h1>賴彥廷 <span style="font-weight:400;font-size:0.8em;color:var(--text2)">Larry Lai</span></h1>
@@ -17,7 +17,7 @@ title: "關於我"
 
 在家人各自於專業領域努力耕耘的薰陶下，培養出我**跨領域理解**與**踏實務實**的工作態度，也讓我相信把事情做深、把系統做穩，比任何花俏的技術更重要。
 
-我的職涯橫跨 **MES 製造執行系統**、**ERP 企業資源規劃**，以及**大型跨國供應鏈系統**的開發、維運與架構轉型，從工廠端的第一線系統，到支撐全球營運的供應鏈平台，皆有完整的實作經驗。
+我的職涯橫跨 **MES 製造執行系統**、**ERP 企業資源規劃**，以及**大型跨國供應鏈系統**，從需求訪談、系統架構與流程設計，到專案建置、功能開發與部署維運，皆有完整的實作經驗。
 
 ## 工作經歷
 
@@ -29,8 +29,8 @@ title: "關於我"
     <div class="timeline-title">寶成工業｜資深軟體開發工程師</div>
     <div class="timeline-desc">
         <ul>
-            <li>主導跨國 GSCM 全球供應鏈協作系統（B2B、標案、報價、供應商關係管理 SRM）的架構設計、系統建置與維運。</li>
-            <li>主導多項系統的業務流程與架構設計，改寫重構 ERP 及外圍模組，有效降低技術債。</li>
+            <li>負責跨國 GSCM 全球供應鏈協作系統（B2B、標案、報價、供應商關係管理 SRM）的架構設計、系統建置與維運。</li>
+            <li>負責多項系統的業務流程與架構設計，改寫重構 ERP 及外圍模組，有效降低技術債。</li>
             <li>全面導入 <b>Vibe Coding</b> 開發模式，運用 AI 工具進行系統建模、邏輯重構與程式碼生成，提升開發人效與交付品質。</li>
             <li>將傳統 ESB（Talend）大規模重構為 Spring Boot 微服務架構，完成台灣與越南正式區的系統整合與跨國簽核。</li>
             <li>以 React + Spring Boot 進行高併發系統開發，並建立 GitLab CI/CD 與 Kubernetes (K8s) 雲端原生部署環境。</li>
@@ -48,7 +48,7 @@ title: "關於我"
             <li>設計並開發「可自定義的審核流程機制」，讓公司能依業務需求彈性調整審批邏輯。</li>
             <li>實作 ERP 工單自動導入 MES 的跨系統資料介接，優化整體營運流程。</li>
             <li>動態繪製立體倉儲的儲位與托盤狀態，實現智慧化倉儲視覺化管理。</li>
-            <li>主導需求訪談、系統設計、資料庫結構規劃，以及前後端功能開發與測試。</li>
+            <li>負責需求訪談、系統設計、資料庫結構規劃，以及前後端功能開發與測試。</li>
         </ul>
     </div>
 </div>
@@ -69,31 +69,6 @@ title: "關於我"
     </div>
 </div>
 
-</div>
-
-## 個人特質
-
-<div class="highlights">
-<div class="highlight-card">
-    <div class="highlight-icon">🧭</div>
-    <h4>跨領域視野</h4>
-    <p>從 MES、ERP 到全球供應鏈，熟悉製造與大型集團的複雜業務脈絡。</p>
-</div>
-<div class="highlight-card">
-    <div class="highlight-icon">⚙️</div>
-    <h4>務實落地</h4>
-    <p>從需求訪談、架構設計到交付上線，能將業務痛點轉化為穩定運作的系統。</p>
-</div>
-<div class="highlight-card">
-    <div class="highlight-icon">🤖</div>
-    <h4>Vibe Coding</h4>
-    <p>成熟的 AI 輔助開發工作流，聚焦於全域規劃、資料庫設計與異質系統整合。</p>
-</div>
-<div class="highlight-card">
-    <div class="highlight-icon">🚀</div>
-    <h4>雲端原生</h4>
-    <p>具備 GitLab CI/CD 自動化流程與 Kubernetes (K8s) 容器化部署的實務經驗。</p>
-</div>
 </div>
 
 ## 技術棧
