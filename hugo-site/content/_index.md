@@ -1,10 +1,10 @@
 ---
-title: "賴彥廷 · Yen-Ting Lai"
+title: "賴彥廷 · Yan-Ting Lai"
 ---
 
 <section class="hero">
     <div class="hero-eyebrow reveal in">Full-Stack Software Engineer</div>
-    <h1 class="hero-name reveal in">賴彥廷 <span class="accent">Yen-Ting Lai</span></h1>
+    <h1 class="hero-name reveal in">賴彥廷 <span class="accent">Yan-Ting Lai</span></h1>
     <div class="hero-role reveal in">我<span class="type" data-words='["負責跨國 GSCM 供應鏈架構","打造 MES 製造執行系統","整合 ERP 企業資源規劃","把 Legacy 重構成微服務","用 Vibe Coding 加速交付"]'></span></div>
     <p class="hero-desc reveal in">從需求訪談、系統架構與流程設計，到專案建置、功能開發與部署維運 — 負責把複雜的企業系統，變成穩定、可靠、能跨國運作的產品。</p>
     <div class="hero-actions reveal in">
@@ -17,11 +17,12 @@ title: "賴彥廷 · Yen-Ting Lai"
 <section class="home-section">
     <div class="section-kicker">About</div>
     <h2 class="section-title">關於我</h2>
-    <div class="about-teaser reveal">
-        <p>我是一名負責全端架構的軟體工程師，橫跨 <b>MES 製造執行</b>、<b>ERP 企業資源規劃</b> 與 <b>跨國供應鏈系統</b>。從流程規劃、架構設計與專案建置，到功能開發、測試與上線維運，我擅長把業務痛點轉化為穩定運作的系統，也相信把事情做深、把系統做穩，比任何花俏的技術更重要。</p>
+    <!-- <div class="about-teaser reveal"> -->
+    <div>
+        <p>我是一名負責全端架構的軟體工程師，橫跨 <b>MES 製造執行</b>、<b>ERP 企業資源規劃</b> 與 <b>跨國供應鏈系統</b>。從流程規劃、架構設計與專案建置，到功能開發、測試階段與上線維運，我擅長把業務痛點轉化為穩定運作的系統，也相信把事情做深、把系統做穩，比任何花俏的技術更重要。</p>
         <a class="read-more" href="/about/">更多關於我 →</a>
     </div>
-    <div class="highlights">
+    <!-- <div class="highlights">
         <div class="highlight-card reveal reveal-d1">
             <div class="highlight-icon">視</div>
             <h4>跨領域視野</h4>
@@ -42,7 +43,7 @@ title: "賴彥廷 · Yen-Ting Lai"
             <h4>雲端原生</h4>
             <p>具備 GitLab CI/CD 自動化流程與 Kubernetes (K8s) 容器化部署的實務經驗。</p>
         </div>
-    </div>
+    </div> -->
 </section>
 
 <section class="home-section">
@@ -56,7 +57,7 @@ title: "賴彥廷 · Yen-Ting Lai"
     <div class="timeline-title">寶成工業｜資深軟體開發工程師</div>
     <div class="timeline-desc">
         <ul>
-            <li>負責跨國 GSCM 全球供應鏈協作系統（B2B、標案、報價、供應商關係管理 SRM）的架構設計、系統建置與維運。</li>
+            <li>負責跨國 GSCM 全球供應鏈協作系統<b>（B2B、標案、報價、供應商關係管理）</b>的架構設計、系統建置與維運。</li>
             <li>負責多項系統的業務流程與架構設計，改寫重構 ERP 及外圍模組，有效降低技術債。</li>
             <li>全面導入 <b>Vibe Coding</b> 開發模式，運用 AI 工具進行系統建模、邏輯重構與程式碼生成，提升開發人效與交付品質。</li>
             <li>將傳統 ESB（Talend）大規模重構為 Spring Boot 微服務架構，完成台灣與越南正式區的系統整合與跨國簽核。</li>
@@ -70,7 +71,7 @@ title: "賴彥廷 · Yen-Ting Lai"
     <div class="timeline-title">三久建材｜軟體開發工程師</div>
     <div class="timeline-desc">
         <ul>
-            <li>獨立完成廠務核心模組：需求訪談、請購、採購、進貨、入庫、領料、物料與 BOM 維護、報表查詢、工單開立。</li>
+            <li>獨立完成廠務核心模組：<b>需求訪談、請購、採購、進貨、入庫、領料、物料與 BOM 維護、報表查詢、工單開立。</b></li>
             <li>設計並開發「可自定義的審核流程機制」，讓公司能依業務需求彈性調整審批邏輯。</li>
             <li>實作 ERP 工單自動導入 MES 的跨系統資料介接，優化整體營運流程。</li>
             <li>動態繪製立體倉儲的儲位與托盤狀態，實現智慧化倉儲視覺化管理。</li>
