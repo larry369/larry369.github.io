@@ -85,6 +85,7 @@ title: "賴彥廷 · Yan-Ting Lai"
     <div class="timeline-title">寶成工業｜軟體開發工程師</div>
     <div class="timeline-desc">
         <ul>
+            <li>負責<b>自製 MES 框架的設計與開發</b>，從零建置製造執行系統的底層框架，涵蓋核心流程、權限與資料模型設計。</li>
             <li>負責 MES 核心系統開發與日常維運。</li>
             <li>規劃並實作高效能資料介接 API，提供 BI 部門即時存取工廠生產資料，提升數據透明度。</li>
             <li>開發 RFID 看板系統，即時追蹤工件生產進度，精準掌握製造流程。</li>
