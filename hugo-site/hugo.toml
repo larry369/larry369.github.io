@@ -8,7 +8,7 @@ title = "賴彥廷 | 全端軟體工程師"
   author = "賴彥廷"
   authorEn = "Larry Lai"
   dateFormat = "2006/01/02"
-  utterancesRepo = ""
+  utterancesRepo = "larry369/larry369.github.io"
   utterancesTheme = "github-light"
 
 [params.social]
@@ -22,15 +22,25 @@ title = "賴彥廷 | 全端軟體工程師"
     url = "/"
     weight = 1
   [[menu.main]]
+    identifier = "blog"
+    name = "文章"
+    url = "/blog/"
+    weight = 2
+  [[menu.main]]
+    identifier = "sideprojects"
+    name = "Side Projects"
+    url = "/sideprojects/"
+    weight = 3
+  [[menu.main]]
     identifier = "projects"
     name = "專案作品"
     url = "/projects/"
-    weight = 2
+    weight = 4
   [[menu.main]]
     identifier = "about"
     name = "關於我"
     url = "/about/"
-    weight = 3
+    weight = 5
 
 [taxonomies]
   category = "categories"
@@ -46,3 +56,4 @@ title = "賴彥廷 | 全端軟體工程師"
 
 [outputs]
   home = ["HTML", "RSS"]
+  section = ["HTML", "RSS"]

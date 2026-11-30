@@ -302,6 +302,21 @@ img{max-width:100%;display:block}
 .nav-next{text-align:right;margin-left:auto}
 .comments{margin-top:42px;padding-top:22px;border-top:1px solid var(--border)}
 .comments h3{font-family:var(--font-display);font-size:1.15rem;font-weight:700;margin-bottom:16px}
+.comments-hint{font-size:.84rem;color:var(--text3);margin-top:-8px;margin-bottom:18px}
+.post-empty{padding:36px;text-align:center;color:var(--text3);font-size:.92rem;border:1px dashed var(--border-strong);border-radius:var(--radius-lg);background:var(--surface)}
+
+/* =================== Side Projects =================== */
+.side-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.side-card{padding:24px}
+.side-thumb{display:block;overflow:hidden;border-radius:12px;margin-bottom:16px;border:1px solid var(--border)}
+.side-thumb img{width:100%;height:170px;object-fit:cover;transition:transform .3s}
+.side-card:hover .side-thumb img{transform:scale(1.03)}
+.side-card .post-title{font-size:1.1rem}
+.side-links{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:18px}
+.side-links a{font-size:.82rem;color:var(--accent-text);font-weight:700}
+.side-links-hero{margin:20px 0 30px}
+.side-hero{width:100%;max-height:420px;object-fit:cover;border-radius:var(--radius-lg);border:1px solid var(--border);margin-bottom:24px}
+.side-impact{font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.7}
 
 /* =================== Footer =================== */
 .footer{border-top:1px solid var(--border);background:var(--surface);margin-top:20px}
@@ -329,6 +344,7 @@ img{max-width:100%;display:block}
     .nav-next{text-align:left}
     .footer-inner{flex-direction:column;gap:12px}
     .domain-grid{grid-template-columns:1fr}
+    .side-grid{grid-template-columns:1fr}
     .cta-box{flex-direction:column;align-items:stretch;text-align:center}
     .hero-actions{flex-direction:column;align-items:stretch}
     .hero-actions .btn{justify-content:center}

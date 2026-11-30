@@ -1,0 +1,37 @@
+{{ define "main" }}
+{{ $p := . }}
+<article class="post side-single">
+    <header class="post-header">
+        <div class="post-meta">
+            <time>{{ .Date.Format "2006/01/02" }}</time>
+            <span class="post-category">Side Project</span>
+            {{ if .Params.featured }}<span class="post-category">精選</span>{{ end }}
+        </div>
+        <h1 class="post-title">{{ .Title }}</h1>
+        {{ with .Params.description }}<p class="post-description">{{ . }}</p>{{ end }}
+    </header>
+
+    {{ with .Params.image }}<img class="side-hero" src="{{ . }}" alt="{{ $p.Title }}">{{ end }}
+    {{ with .Params.impact }}<p class="side-impact">{{ . }}</p>{{ end }}
+
+    {{ if or .Params.link .Params.repo }}
+    <div class="side-links side-links-hero">
+        {{ with .Params.link }}<a class="btn btn-primary" href="{{ . }}" target="_blank" rel="noopener">開啟網站</a>{{ end }}
+        {{ with .Params.repo }}<a class="btn btn-ghost" href="{{ . }}" target="_blank" rel="noopener">GitHub</a>{{ end }}
+    </div>
+    {{ end }}
+
+    <div class="post-content">{{ .Content }}</div>
+
+    {{ with .Params.tech }}
+    <div class="post-tags">{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
+    {{ end }}
+
+    <div class="post-nav">
+        <a href="{{ "/sideprojects/" | relURL }}" class="nav-prev">&larr; 所有 Side Projects</a>
+        {{ with .NextInSection }}<a href="{{ .RelPermalink }}" class="nav-next">{{ .Title }} &rarr;</a>{{ end }}
+    </div>
+
+    {{ partial "comments.html" . }}
+</article>
+{{ end }}

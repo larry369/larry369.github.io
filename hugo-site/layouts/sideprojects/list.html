@@ -1,0 +1,32 @@
+{{ define "main" }}
+<div class="side-project-list">
+    {{ .Content }}
+    {{ if .Pages }}
+    <div class="side-grid">
+        {{ range .Pages }}
+        {{ $p := . }}
+        <article class="project-card side-card">
+            {{ with .Params.image }}<a class="side-thumb" href="{{ $p.RelPermalink }}"><img src="{{ . }}" alt="{{ $p.Title }}"></a>{{ end }}
+            <div class="post-meta">
+                <time>{{ .Date.Format "2006/01/02" }}</time>
+                {{ if .Params.featured }}<span class="post-category">精選</span>{{ end }}
+            </div>
+            <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+            {{ with .Params.impact }}<p class="project-impact">{{ . }}</p>{{ end }}
+            <p class="post-excerpt">{{ with $p.Params.description }}{{ . }}{{ else }}{{ $p.Summary | plainify | truncate 160 }}{{ end }}</p>
+            {{ with .Params.tech }}
+            <div class="project-tags">{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
+            {{ end }}
+            <div class="side-links">
+                <a href="{{ $p.RelPermalink }}" class="read-more">詳細介紹 &rarr;</a>
+                {{ with $p.Params.link }}<a href="{{ . }}" target="_blank" rel="noopener">Demo &nearr;</a>{{ end }}
+                {{ with $p.Params.repo }}<a href="{{ . }}" target="_blank" rel="noopener">GitHub &nearr;</a>{{ end }}
+            </div>
+        </article>
+        {{ end }}
+    </div>
+    {{ else }}
+    <p class="post-empty">目前還沒有 Side Project，可以從 <a href="{{ "/admin/" | relURL }}">後台</a> 新增。</p>
+    {{ end }}
+</div>
+{{ end }}
