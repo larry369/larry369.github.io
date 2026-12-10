@@ -1,6 +1,6 @@
 ---
 title: 白話搞懂 AI Agent 和 Agent Skills：新員工與 SOP 手冊的差別
-date: 2026-12-10T11:23:00
+date: 2026-12-10T16:55:00
 description: |-
   AI Agent 是會動手做事的助理，Agent Skills 則是他遇到特定任務才翻開的 SOP 手冊。 
   • 兩者分工：Agent 負責拆步驟、看檔案、跑指令；Skill 負責固定格式、流程與檢查清單，讓結果每次一致。
