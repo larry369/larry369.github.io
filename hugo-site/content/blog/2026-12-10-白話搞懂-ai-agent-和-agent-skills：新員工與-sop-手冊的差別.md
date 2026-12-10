@@ -18,7 +18,7 @@ tags:
   - Claude Code
   - GitHub Copilot
 image: ''
-draft: true
+draft: false
 ---
 
 # 白話搞懂 AI Agent 和 Agent Skills：新員工與 SOP 手冊的差別
