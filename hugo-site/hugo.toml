@@ -1,10 +1,10 @@
 baseURL = "https://larry369.github.io/"
 locale = "zh-tw"
 defaultContentLanguage = "zh"
-title = "賴彥廷 | 全端軟體工程師"
+title = "賴彥廷 | 後端軟體工程師"
 
 [params]
-  description = "全端軟體工程師，專注於 ERP、MES 與供應鏈系統開發。"
+  description = "後端軟體工程師，專注於 ERP、MES 與供應鏈系統開發。"
   author = "賴彥廷"
   authorEn = "Larry Lai"
   dateFormat = "2006/01/02"
@@ -37,9 +37,9 @@ title = "賴彥廷 | 全端軟體工程師"
     url = "/games/"
     weight = 4
   [[menu.main]]
-    identifier = "projects"
-    name = "專案作品"
-    url = "/projects/"
+    identifier = "skills"
+    name = "Agent Skills"
+    url = "/skills/"
     weight = 5
   [[menu.main]]
     identifier = "about"

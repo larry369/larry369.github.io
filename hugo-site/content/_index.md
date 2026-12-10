@@ -29,17 +29,17 @@ title: "賴彥廷 · Yan-Ting Lai"
             <p>工作之餘做的小工具、網站、一些實驗。</p>
             <div class="fc-foot"><span>看專案</span><span class="arr">→</span></div>
         </a>
-        <a class="fun-card reveal reveal-d2" href="/projects/">
-            <div class="fc-index">03 / PROJECTS</div>
-            <h3>專案作品</h3>
-            <p>參與過的供應鏈、MES 與 ERP 系統開發。</p>
-            <div class="fc-foot"><span>看經歷</span><span class="arr">→</span></div>
-        </a>
-        <a class="fun-card reveal reveal-d3" href="/games/">
-            <div class="fc-index">04 / GAMES</div>
+        <a class="fun-card reveal reveal-d2" href="/games/">
+            <div class="fc-index">03 / GAMES</div>
             <h3>遊戲實驗室</h3>
             <p>一些用前端 / AI 做的小遊戲實驗，可以直接在瀏覽器玩。</p>
             <div class="fc-foot"><span>開始玩</span><span class="arr">→</span></div>
+        </a>
+        <a class="fun-card reveal reveal-d3" href="/skills/">
+            <div class="fc-index">04 / AGENT SKILLS</div>
+            <h3>Agent Skills</h3>
+            <p>把重複的開發流程整理成可重用的 AI 代理技能。</p>
+            <div class="fc-foot"><span>查看技能</span><span class="arr">→</span></div>
         </a>
     </div>
 </section>

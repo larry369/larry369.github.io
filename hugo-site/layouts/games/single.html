@@ -1,0 +1,22 @@
+{{ define "main" }}
+<div class="game-play-page">
+    <div class="section-kicker">Playground</div>
+    <div class="game-play-head">
+        <div>
+            <h1 class="section-title">{{ .Title }}</h1>
+            {{ with .Params.description }}<p class="page-lead">{{ . }}</p>{{ end }}
+        </div>
+        <div class="game-play-actions">
+            <a class="btn btn-ghost" href="{{ "/games/" | relURL }}">&larr; 回遊戲列表</a>
+            {{ with .Params.gameSrc }}<a class="btn btn-primary" href="{{ . }}" target="_blank" rel="noopener">新分頁開啟</a>{{ end }}
+        </div>
+    </div>
+    {{ with .Params.gameSrc }}
+    <div class="game-frame-wrap">
+        <iframe class="game-frame" src="{{ . }}" title="{{ $.Title }}" loading="lazy" allowfullscreen></iframe>
+    </div>
+    {{ else }}
+    <p class="post-empty">這個遊戲還沒有設定 `gameSrc`。</p>
+    {{ end }}
+</div>
+{{ end }}

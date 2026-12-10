@@ -1,0 +1,26 @@
+{{ define "main" }}
+<div class="skills-page">
+    <div class="section-kicker">Agent / Workflow</div>
+    <h1 class="section-title">Agent Skills</h1>
+    {{ .Content }}
+    {{ if .Pages }}
+    <div class="featured-grid skills-grid">
+        {{ range .Pages.ByDate.Reverse }}
+        {{ $p := . }}
+        <article class="fun-card skill-card">
+            <div class="fc-index">{{ with $p.Params.scope }}{{ upper . }}{{ else }}SKILL{{ end }} / {{ $p.Date.Format "2006-01-02" }}</div>
+            <h3><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h3>
+            {{ with $p.Params.impact }}<p class="project-impact">{{ . }}</p>{{ end }}
+            <p>{{ with $p.Params.description }}{{ . }}{{ else }}{{ $p.Summary | plainify | truncate 160 }}{{ end }}</p>
+            {{ with $p.Params.tech }}
+            <div class="project-tags">{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
+            {{ end }}
+            <div class="fc-foot"><a href="{{ $p.RelPermalink }}">查看內容</a><span class="arr">→</span></div>
+        </article>
+        {{ end }}
+    </div>
+    {{ else }}
+    <p class="post-empty">還沒有 skill。</p>
+    {{ end }}
+</div>
+{{ end }}

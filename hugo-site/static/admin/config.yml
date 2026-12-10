@@ -46,7 +46,7 @@ collections:
         name: draft
         widget: boolean
         default: false
-      - label: 內文
+      - label: 內容
         name: body
         widget: markdown
   - name: sideprojects
@@ -83,7 +83,7 @@ collections:
         name: repo
         widget: string
         required: false
-      - label: 截圖
+      - label: 圖片
         name: image
         widget: image
         required: false
@@ -96,5 +96,82 @@ collections:
         widget: boolean
         default: false
       - label: 詳細介紹
+        name: body
+        widget: markdown
+  - name: games
+    label: 遊戲實驗室
+    label_singular: 個遊戲
+    folder: hugo-site/content/games
+    create: true
+    slug: "{{slug}}"
+    preview_path: "games/{{slug}}"
+    summary: "{{title}}"
+    fields:
+      - label: 名稱
+        name: title
+        widget: string
+      - label: 日期
+        name: date
+        widget: datetime
+      - label: 說明
+        name: description
+        widget: text
+      - label: 遊戲檔案路徑
+        name: gameSrc
+        widget: string
+        hint: "把 HTML 放到 hugo-site/static/games/ 後填 /games/檔名.html"
+      - label: 標籤文字
+        name: label
+        widget: string
+        required: false
+        hint: "例如 GAME / ARENA"
+      - label: 草稿
+        name: draft
+        widget: boolean
+        default: false
+      - label: 內容
+        name: body
+        widget: markdown
+        required: false
+  - name: skills
+    label: Agent Skills
+    label_singular: 個 Skill
+    folder: hugo-site/content/skills
+    create: true
+    slug: "{{slug}}"
+    preview_path: "skills/{{slug}}"
+    summary: "{{title}}"
+    fields:
+      - label: 名稱
+        name: title
+        widget: string
+      - label: 日期
+        name: date
+        widget: datetime
+      - label: 說明
+        name: description
+        widget: text
+      - label: 亮點
+        name: impact
+        widget: string
+        required: false
+      - label: 技術標籤
+        name: tech
+        widget: list
+        required: false
+      - label: 範圍
+        name: scope
+        widget: string
+        required: false
+        hint: "例如 repo / personal"
+      - label: 精選
+        name: featured
+        widget: boolean
+        default: false
+      - label: 草稿
+        name: draft
+        widget: boolean
+        default: false
+      - label: 內容
         name: body
         widget: markdown

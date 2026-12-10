@@ -1,4 +1,0 @@
----
-title: "Play"
-layout: "play"
----
