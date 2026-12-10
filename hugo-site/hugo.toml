@@ -32,15 +32,20 @@ title = "賴彥廷 | 全端軟體工程師"
     url = "/sideprojects/"
     weight = 3
   [[menu.main]]
+    identifier = "games"
+    name = "遊戲實驗室"
+    url = "/games/"
+    weight = 4
+  [[menu.main]]
     identifier = "projects"
     name = "專案作品"
     url = "/projects/"
-    weight = 4
+    weight = 5
   [[menu.main]]
     identifier = "about"
     name = "關於我"
     url = "/about/"
-    weight = 5
+    weight = 6
 
 [taxonomies]
   category = "categories"

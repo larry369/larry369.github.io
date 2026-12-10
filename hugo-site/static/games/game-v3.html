@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>OVERFLUX 超載磁場</title>
+<style>
+  :root{ --cyan:#57f0ff; --gold:#ffd166; --hot:#ff5d5d; --ok:#7dff9a; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; overflow:hidden; background:#05070f; color:#eaf6ff;
+    font-family:"Segoe UI","Noto Sans TC",system-ui,sans-serif; }
+  #wrap{ position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
+  canvas{ width:min(100vw,900px); height:min(100vh,600px); border:2px solid #1d3350;
+    box-shadow:0 12px 48px #000a, inset 0 0 60px #00000088; touch-action:manipulation; background:#05070f; }
+  .overlay{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .panel{ pointer-events:auto; background:#0b1524ee; border:1px solid #2f5a80; border-radius:14px;
+    padding:20px 24px; width:min(94vw,540px); text-align:center; box-shadow:0 10px 40px #000b; backdrop-filter:blur(4px); }
+  h1{ margin:0 0 6px; font-size:36px; letter-spacing:2px;
+    background:linear-gradient(90deg,#57f0ff,#b98bff,#ff5d5d); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p{ margin:8px 0; line-height:1.55; color:#d6eaf7; font-size:15px; }
+  .k{ color:var(--gold); font-weight:700; }
+  .small{ font-size:13px; color:#9fbdd0; }
+  button{ background:#173b57; color:#eaf9ff; border:1px solid #4fa6cf; padding:10px 18px; border-radius:9px;
+    font-size:16px; cursor:pointer; margin:6px; transition:.1s; }
+  button:hover{ background:#215b82; } button:active{ transform:translateY(1px); }
+  input{ padding:10px 12px; border-radius:9px; border:1px solid #4f97bd; width:68%; font-size:16px; background:#0a1a2a; color:#fff; }
+  #hud{ position:absolute; top:8px; left:50%; transform:translateX(-50%); width:min(100vw,900px);
+    padding:6px 12px; display:flex; gap:10px; align-items:center; justify-content:space-between;
+    font-size:14px; pointer-events:none; text-shadow:0 1px 3px #000; }
+  .pill{ background:#061120cc; border:1px solid #2a5a7d; padding:4px 9px; border-radius:999px; white-space:nowrap; }
+  #combo{ color:var(--gold); font-weight:700; }
+  #instWrap{ flex:1; max-width:230px; height:14px; background:#0a1826cc; border:1px solid #2a5a7d;
+    border-radius:999px; overflow:hidden; position:relative; }
+  #instFill{ height:100%; width:0%; background:linear-gradient(90deg,#57f0ff,#ffd166,#ff5d5d); transition:width .08s linear; }
+  #instWrap span{ position:absolute; inset:0; font-size:10px; display:flex; align-items:center; justify-content:center; color:#fff; letter-spacing:1px; }
+  #msg{ position:absolute; top:46px; left:50%; transform:translateX(-50%); font-weight:700;
+    text-shadow:0 2px 8px #000; pointer-events:none; min-height:22px; font-size:16px; }
+  #touch{ position:absolute; bottom:10px; left:50%; transform:translateX(-50%); width:min(100vw,900px);
+    display:flex; justify-content:space-between; align-items:flex-end; padding:0 14px; pointer-events:none; }
+  .cluster{ display:flex; gap:8px; pointer-events:auto; }
+  .tbtn{ width:58px; height:58px; border-radius:14px; background:#0f2538cc; border:1px solid #4fa6cf;
+    color:#eaf9ff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center;
+    user-select:none; -webkit-user-select:none; touch-action:manipulation; text-align:center; }
+  .tbtn:active,.tbtn.on{ background:#1e5c80; transform:scale(.96); }
+  .tbtn.field{ width:82px; height:82px; font-size:15px; border-color:#57f0ff; color:#bff8ff; }
+  .tbtn.field.on{ background:#1a6d86; box-shadow:0 0 18px #57f0ff88; }
+  .tbtn.burst{ width:66px; height:66px; border-color:#ff8a5d; color:#ffd0b8; }
+  .tbtn.burst.on{ background:#7a3520; box-shadow:0 0 16px #ff8a5d88; }
+  table{ width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; }
+  td,th{ padding:4px; border-bottom:1px solid #2a4c66; }
+  @media (max-width:700px){
+    h1{ font-size:28px; } #hud{ font-size:11px; gap:6px; flex-wrap:wrap; justify-content:center; }
+    .tbtn{ width:52px; height:52px; } .tbtn.field{ width:70px; height:70px; } .tbtn.burst{ width:58px; height:58px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="900" height="600"></canvas>
+  <div id="hud">
+    <div class="pill">分數 <b id="score">0</b></div>
+    <div class="pill">連段 <b id="combo">x1.0</b></div>
+    <div id="instWrap"><div id="instFill"></div><span>過載</span></div>
+    <div class="pill">磁場 <b id="mag">0%</b></div>
+    <div class="pill">核心 <b id="lives">♥♥♥</b></div>
+  </div>
+  <div id="msg"></div>
+  <div class="overlay" id="overlay">
+    <div class="panel" id="menuPanel">
+      <h1>OVERFLUX</h1>
+      <p class="small" style="letter-spacing:3px;margin-top:-4px">超 載 磁 場</p>
+      <p><span class="k">按住磁場</span>吸礦核得分——但<span class="k">尖刺也被同一股力拉向你</span>。</p>
+      <p>吸礦會累積<span class="k">過載</span>，滿了就<span class="k">熔毀扣命</span>。放開能緩慢降溫保連段；<span class="k">緊急放電</span>瞬間清零，但<span class="k">連段倍率歸 1</span>。</p>
+      <p class="small">核心問題：要再貪一顆到更高倍率，還是現在斷開保命？</p>
+      <p><input id="nameInput" maxlength="12" placeholder="輸入駕駛員名稱"></p>
+      <button id="startBtn">啟動磁核</button>
+      <p class="small">鍵盤：WASD/方向鍵移動　按住 空白鍵=磁場　Shift/K=放電　|　手機：下方按鈕</p>
+      <div id="menuBoard"></div>
+    </div>
+    <div class="panel" id="endPanel" style="display:none">
+      <h1 id="endTitle">核心停止</h1>
+      <p id="endReason"></p>
+      <p style="font-size:24px;color:var(--gold)">最終分數：<span id="finalScore">0</span></p>
+      <div id="endBoard"></div>
+      <button id="retryBtn">再來一次</button>
+      <button id="backBtn">回主選單</button>
+    </div>
+  </div>
+  <div id="touch">
+    <div class="cluster">
+      <div class="tbtn" data-k="left">◀</div>
+      <div class="tbtn" data-k="right">▶</div>
+    </div>
+    <div class="cluster">
+      <div class="tbtn" data-k="up">▲</div>
+      <div class="tbtn" data-k="down">▼</div>
+    </div>
+    <div class="cluster">
+      <div class="tbtn burst" data-k="discharge">放電</div>
+      <div class="tbtn field" data-k="field">磁場<br>按住</div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const els = {
+  score: document.getElementById('score'), combo: document.getElementById('combo'),
+  inst: document.getElementById('instFill'), mag: document.getElementById('mag'),
+  lives: document.getElementById('lives'), msg: document.getElementById('msg'),
+  overlay: document.getElementById('overlay'), menu: document.getElementById('menuPanel'),
+  end: document.getElementById('endPanel'), name: document.getElementById('nameInput'),
+  endTitle: document.getElementById('endTitle'), endReason: document.getElementById('endReason'),
+  finalScore: document.getElementById('finalScore'), endBoard: document.getElementById('endBoard'),
+  menuBoard: document.getElementById('menuBoard')
+};
+const SCORE_KEY = 'overflux_scores_v1';
+const NAME_KEY = 'overflux_name_v1';
+const clamp = (v,a,b)=> v<a?a:v>b?b:v;
+const rand = (a,b)=> Math.random()*(b-a)+a;
+const lerp = (a,b,t)=> a+(b-a)*t;
+const dist2 = (ax,ay,bx,by)=>{ const dx=ax-bx, dy=ay-by; return dx*dx+dy*dy; };
+
+let state = 'menu';
+let keys = {}, fieldHeld = false;
+let P, ores, spikes, parts, rings, floats, stars;
+let score, time, oreTimer, spikeTimer, diff, shake, invuln, dischargeCd;
+let meltWarn, lastTs = 0, audioCtx = null;
+
+/* ---------- audio ---------- */
+function ensureAudio(){
+  if(!audioCtx){ const AC = window.AudioContext||window.webkitAudioContext; if(AC) audioCtx = new AC(); }
+  if(audioCtx && audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+}
+function tone(freq, dur, type='sine', vol=0.07, slide=0){
+  if(!audioCtx) return;
+  const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide), t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur+0.03);
+}
+function sfxOre(c){ tone(420+c*60,0.09,'triangle',0.06,180); tone(700+c*70,0.08,'sine',0.04,120); }
+function sfxHit(){ tone(140,0.22,'sawtooth',0.09,-70); }
+function sfxBurst(){ tone(320,0.28,'sawtooth',0.09,-240); setTimeout(()=>tone(90,0.3,'square',0.07,-30),80); }
+function sfxMelt(){ tone(160,0.5,'sawtooth',0.1,-120); setTimeout(()=>tone(60,0.5,'square',0.09,-20),120); }
+function sfxStart(){ tone(330,0.1,'sine',0.05,120); setTimeout(()=>tone(560,0.14,'sine',0.05,180),90); }
+
+/* ---------- storage ---------- */
+function loadScores(){ try{ return JSON.parse(localStorage.getItem(SCORE_KEY)||'[]'); }catch(e){ return []; } }
+function addScore(name,val){
+  const list = loadScores();
+  list.push({name, score:val, date:new Date().toLocaleDateString('zh-Hant-TW')});
+  list.sort((a,b)=>b.score-a.score);
+  localStorage.setItem(SCORE_KEY, JSON.stringify(list.slice(0,5)));
+  return list.slice(0,5);
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function renderBoard(el, hiName, hiScore){
+  const list = loadScores();
+  if(!list.length){ el.innerHTML = '<p class="small">尚無紀錄，來當第一位駕駛員。</p>'; return; }
+  let h = '<table><tr><th>#</th><th>名稱</th><th>分數</th><th>日期</th></tr>';
+  list.forEach((r,i)=>{
+    const mark = (r.name===hiName && r.score===hiScore) ? ' style="color:#ffd166;font-weight:700"' : '';
+    h += `<tr${mark}><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.score}</td><td>${r.date||''}</td></tr>`;
+  });
+  el.innerHTML = h + '</table>';
+}
+
+/* ---------- entities ---------- */
+function makeStars(){
+  stars = [];
+  for(let i=0;i<70;i++) stars.push({x:rand(0,W), y:rand(0,H), r:rand(0.4,1.6), a:rand(0.15,0.7), s:rand(3,12)});
+}
+function spawnOre(){
+  if(ores.length>=15) return;
+  const big = Math.random()<0.16, mid = Math.random()<0.45;
+  const val = big?50:(mid?25:10);
+  const side = Math.floor(rand(0,4));
+  let x,y;
+  if(side===0){ x=rand(0,W); y=-20; }
+  else if(side===1){ x=W+20; y=rand(0,H); }
+  else if(side===2){ x=rand(0,W); y=H+20; }
+  else { x=-20; y=rand(0,H); }
+  ores.push({x, y, r:big?13:(mid?10:8), v:val, spin:rand(0,6.28), rot:rand(-1,1), vx:rand(-12,12), vy:rand(-12,12)});
+}
+function spawnSpike(){
+  const side = Math.floor(rand(0,4));
+  let x,y;
+  if(side===0){ x=rand(0,W); y=-24; }
+  else if(side===1){ x=W+24; y=rand(0,H); }
+  else if(side===2){ x=rand(0,W); y=H+24; }
+  else { x=-24; y=rand(0,H); }
+  spikes.push({x,y,r:rand(9,15), rot:rand(0,6.28), vrot:rand(-2.5,2.5), vx:rand(-25,25), vy:rand(-25,25)});
+}
+function addParts(x,y,color,n,spd){
+  for(let i=0;i<n;i++){
+    const a=rand(0,6.28), m=rand(spd*0.2,spd);
+    parts.push({x,y,vx:Math.cos(a)*m,vy:Math.sin(a)*m,life:rand(0.3,0.8),max:0,color,size:rand(1.5,3.6)});
+    parts[parts.length-1].max = parts[parts.length-1].life;
+  }
+}
+function addRing(x,y,r,color){ rings.push({x,y,r:8,max:r,life:0.55,maxLife:0.55,color}); }
+function addFloat(x,y,text,color){ floats.push({x,y,text,color,life:0.9,max:0.9}); }
+
+/* ---------- game flow ---------- */
+function resetGame(){
+  P = { x:W/2, y:H/2, vx:0, vy:0, r:14, magnet:0, instab:0, combo:1, comboT:0,
+        lives:3, name:(els.name.value.trim()||localStorage.getItem(NAME_KEY)||'Pilot').slice(0,12) };
+  localStorage.setItem(NAME_KEY, P.name);
+  ores = []; spikes = []; parts = []; rings = []; floats = [];
+  score = 0; time = 0; oreTimer = 0; spikeTimer = 1.2; diff = 0;
+  shake = 0; invuln = 0; dischargeCd = 0; meltWarn = 0;
+  for(let i=0;i<7;i++) spawnOre();
+  for(let i=0;i<3;i++) spawnSpike();
+  updateHud();
+}
+function startGame(){
+  ensureAudio(); sfxStart();
+  resetGame(); state = 'playing';
+  els.overlay.style.display = 'none';
+  els.menu.style.display = 'none'; els.end.style.display = 'none';
+  showMsg('按住磁場吸礦——小心尖刺也被吸過來', '#9ef3ff', 2.0);
+}
+function endGame(reason){
+  state = 'ended';
+  els.overlay.style.display = 'flex';
+  els.menu.style.display = 'none'; els.end.style.display = 'block';
+  els.endTitle.textContent = '核心停止';
+  els.endReason.textContent = reason;
+  els.finalScore.textContent = score;
+  addScore(P.name, score);
+  renderBoard(els.endBoard, P.name, score);
+  renderBoard(els.menuBoard);
+  sfxMelt();
+}
+function backToMenu(){
+  state = 'menu';
+  els.overlay.style.display = 'flex';
+  els.menu.style.display = 'block'; els.end.style.display = 'none';
+  renderBoard(els.menuBoard);
+}
+function showMsg(t, color='#fff', dur=1.1){ els.msg.textContent = t; els.msg.style.color = color; els.msg.dataset.t = dur; }
+
+function updateHud(){
+  els.score.textContent = score;
+  els.combo.textContent = 'x' + P.combo.toFixed(1);
+  els.mag.textContent = Math.round(P.magnet*100) + '%';
+  els.inst.style.width = clamp(P.instab,0,100) + '%';
+  els.lives.textContent = '♥'.repeat(Math.max(0,P.lives)) + '♡'.repeat(Math.max(0,3-P.lives));
+}
+
+/* ---------- actions ---------- */
+function doMeltdown(){
+  P.instab = 0; P.combo = 1; P.lives -= 1; P.invuln = 1.6;
+  shake = 24; meltWarn = 0;
+  addRing(P.x, P.y, 300, '#ff7a3d'); addRing(P.x, P.y, 180, '#ffd166');
+  addParts(P.x, P.y, '#ff7a3d', 34, 240); addParts(P.x, P.y, '#fff2c2', 16, 160);
+  for(let i=spikes.length-1;i>=0;i--){ if(dist2(spikes[i].x,spikes[i].y,P.x,P.y) < 150*150) spikes.splice(i,1); }
+  sfxMelt(); showMsg('核心熔毀！損失一條命', '#ff8a8a', 1.6);
+  updateHud();
+  if(P.lives<=0) endGame('磁性核心不堪負荷而熔毀，動力全失。');
+}
+function doDischarge(){
+  if(state!=='playing' || dischargeCd>0) return;
+  dischargeCd = 1.1;
+  const radius = 130 + P.instab*1.4;
+  for(let i=spikes.length-1;i>=0;i--){
+    const s = spikes[i];
+    if(dist2(s.x,s.y,P.x,P.y) < radius*radius){
+      addParts(s.x,s.y,'#ff9a6a',10,120); spikes.splice(i,1);
+    }
+  }
+  P.instab = 0; P.combo = 1; P.comboT = 0;
+  shake = 14;
+  addRing(P.x, P.y, radius, '#7db6ff'); addParts(P.x,P.y,'#9ad0ff',26,200);
+  sfxBurst(); showMsg('緊急放電——連段歸零', '#9ad0ff', 1.2);
+  updateHud();
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  time += dt;
+  diff = clamp(time/90, 0, 1);
+  if(shake>0) shake = Math.max(0, shake - dt*40);
+  if(invuln>0) invuln -= dt;
+  if(dischargeCd>0) dischargeCd -= dt;
+
+  // message timer
+  const mt = parseFloat(els.msg.dataset.t||'0');
+  if(mt>0){ const nt = mt-dt; els.msg.dataset.t = nt; if(nt<=0) els.msg.textContent=''; }
+
+  // movement (inertia)
+  const L=keys['ArrowLeft']||keys['KeyA'], R=keys['ArrowRight']||keys['KeyD'];
+  const U=keys['ArrowUp']||keys['KeyW'], D=keys['ArrowDown']||keys['KeyS'];
+  let ax=(R?1:0)-(L?1:0), ay=(D?1:0)-(U?1:0);
+  const len = Math.hypot(ax,ay)||1; ax/=len; ay/=len;
+  const maxSpd = 250;
+  P.vx = lerp(P.vx, ax*maxSpd, Math.min(1, dt*9));
+  P.vy = lerp(P.vy, ay*maxSpd, Math.min(1, dt*9));
+  P.x = clamp(P.x + P.vx*dt, 16, W-16);
+  P.y = clamp(P.y + P.vy*dt, 16, H-16);
+
+  // magnet charge
+  if(fieldHeld){ P.magnet = clamp(P.magnet + dt*2.6, 0, 1); }
+  else { P.magnet = clamp(P.magnet - dt*2.2, 0, 1); }
+
+  // instability dynamics (coupled: field use + combo + absorption)
+  if(fieldHeld && P.magnet>0.03){
+    P.instab += (5 + P.magnet*8 + P.combo*1.25) * dt;
+  } else {
+    P.instab -= 4*dt;
+  }
+  P.instab = clamp(P.instab, 0, 100);
+  if(P.instab >= 100) { doMeltdown(); if(state!=='playing') return; }
+  if(P.instab > 72) meltWarn = Math.min(1, meltWarn + dt*3); else meltWarn = Math.max(0, meltWarn - dt*3);
+
+  // combo decay when idle
+  P.comboT -= dt;
+  if(P.comboT <= 0 && P.combo > 1){ P.combo = Math.max(1, P.combo - dt*0.6); }
+
+  const fieldR = 55 + P.magnet*230 + (P.combo-1)*14;
+
+  // ores attract + absorb
+  for(let i=ores.length-1;i>=0;i--){
+    const o = ores[i];
+    o.spin += dt*2*Math.sign(o.rot||1);
+    const d = Math.sqrt(dist2(o.x,o.y,P.x,P.y)) || 1;
+    // passive drift / slight wander
+    o.x += o.vx*dt; o.y += o.vy*dt;
+    o.vx *= 0.99; o.vy *= 0.99;
+    if(P.magnet>0.04 && d < fieldR){
+      const pull = (P.magnet*1200 + (P.combo-1)*45) * (1 - d/fieldR);
+      o.vx += ((P.x-o.x)/d)*pull*dt;
+      o.vy += ((P.y-o.y)/d)*pull*dt;
+    }
+    if(d < P.r + o.r + 4){
+      // absorb
+      const gain = Math.round(o.v*P.combo);
+      score += gain;
+      P.combo = Math.min(9, P.combo + 0.12);
+      P.comboT = 2.6;
+      P.instab = clamp(P.instab + 3 + o.v*0.08, 0, 100);
+      addParts(o.x,o.y,'#7df3ff',10,140); addParts(o.x,o.y,'#fff',4,90);
+      addRing(o.x,o.y,40+o.v,'#7df3ff'); addFloat(o.x,o.y-10,'+'+gain,'#bff8ff');
+      sfxOre(P.combo);
+      ores.splice(i,1);
+      updateHud();
+    }
+  }
+
+  // spikes attract + collide
+  for(let i=spikes.length-1;i>=0;i--){
+    const s = spikes[i];
+    s.rot += s.vrot*dt;
+    const d = Math.sqrt(dist2(s.x,s.y,P.x,P.y)) || 1;
+    // base menace: drift toward player slowly
+    s.vx = lerp(s.vx, ((P.x-s.x)/d)*(40+diff*40), Math.min(1,dt*1.2));
+    s.vy = lerp(s.vy, ((P.y-s.y)/d)*(40+diff*40), Math.min(1,dt*1.2));
+    // field pulls spikes too (the coupling)
+    if(P.magnet>0.04 && d < fieldR*1.15){
+      const pull = P.magnet*620*(0.6+P.combo*0.12)*(1 - d/(fieldR*1.15));
+      s.vx += ((P.x-s.x)/d)*pull*dt;
+      s.vy += ((P.y-s.y)/d)*pull*dt;
+    }
+    s.x += s.vx*dt; s.y += s.vy*dt;
+    // keep on screen-ish
+    if(s.x<-60) s.x=-60; if(s.x>W+60) s.x=W+60;
+    if(s.y<-60) s.y=-60; if(s.y>H+60) s.y=H+60;
+    if(invuln<=0 && dist2(s.x,s.y,P.x,P.y) < (P.r+s.r-2)*(P.r+s.r-2)){
+      P.lives -= 1; P.combo = 1; P.comboT = 0; invuln = 1.4; shake = 16;
+      P.instab = Math.max(0, P.instab - 20);
+      addParts(P.x,P.y,'#ff6b6b',20,200); addRing(P.x,P.y,90,'#ff6b6b');
+      // knock apart
+      const dd = Math.sqrt(dist2(s.x,s.y,P.x,P.y))||1;
+      P.vx -= ((P.x-s.x)/dd)*220; P.vy -= ((P.y-s.y)/dd)*220;
+      s.vx += ((s.x-P.x)/dd)*160; s.vy += ((s.y-P.y)/dd)*160;
+      sfxHit(); showMsg('被尖刺擊中！連段中斷', '#ff8a8a', 1.3);
+      updateHud();
+      if(P.lives<=0){ endGame('磁核被尖刺擊穿，訊號中斷。'); return; }
+    }
+  }
+
+  // spawns
+  oreTimer -= dt;
+  if(oreTimer<=0){ spawnOre(); oreTimer = rand(0.55,1.0) - diff*0.12; }
+  spikeTimer -= dt;
+  const spikeCap = 3 + Math.floor(time/18) + Math.floor(P.combo);
+  if(spikeTimer<=0 && spikes.length < Math.min(spikeCap,22)){
+    spawnSpike(); spikeTimer = rand(1.6,2.6) - diff*0.7;
+    if(time>25 && Math.random()<0.4) spawnSpike();
+  }
+
+  // particles / rings / floats
+  for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.94; p.vy*=0.94; if(p.life<=0) parts.splice(i,1); }
+  for(let i=rings.length-1;i>=0;i--){ const r=rings[i]; r.life-=dt; r.r = lerp(r.r, r.max, 0.18); if(r.life<=0) rings.splice(i,1); }
+  for(let i=floats.length-1;i>=0;i--){ const f=floats[i]; f.life-=dt; f.y-=34*dt; if(f.life<=0) floats.splice(i,1); }
+}
+
+/* ---------- draw ---------- */
+function draw(){
+  ctx.save();
+  if(shake>0) ctx.translate(rand(-shake,shake), rand(-shake,shake));
+
+  // background
+  const bg = ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,W*0.75);
+  bg.addColorStop(0,'#0d1b2e'); bg.addColorStop(1,'#04060d');
+  ctx.fillStyle = bg; ctx.fillRect(-40,-40,W+80,H+80);
+  for(const s of stars){
+    const tw = 0.5 + 0.5*Math.sin(time*s.s + s.x);
+    ctx.globalAlpha = s.a*tw; ctx.fillStyle = '#cfeaff';
+    ctx.fillRect(s.x, s.y, s.r, s.r);
+  }
+  ctx.globalAlpha = 1;
+
+  // field ring
+  if(P.magnet>0.02){
+    const fieldR = 55 + P.magnet*230 + (P.combo-1)*14;
+    const hot = P.instab/100;
+    ctx.save();
+    ctx.globalAlpha = 0.18 + P.magnet*0.22;
+    ctx.strokeStyle = hot>0.6 ? `rgba(255,${Math.round(150-100*hot)},80,1)` : 'rgba(87,240,255,1)';
+    ctx.lineWidth = 2 + P.magnet*2;
+    ctx.setLineDash([10,12]);
+    ctx.lineDashOffset = -time*60;
+    ctx.beginPath(); ctx.arc(P.x, P.y, fieldR, 0, 6.283); ctx.stroke();
+    ctx.setLineDash([]);
+    // faint fill
+    const fg = ctx.createRadialGradient(P.x,P.y,fieldR*0.4,P.x,P.y,fieldR);
+    fg.addColorStop(0,'rgba(87,240,255,0)'); fg.addColorStop(1, hot>0.6?'rgba(255,120,80,0.10)':'rgba(87,240,255,0.10)');
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(P.x,P.y,fieldR,0,6.283); ctx.fill();
+    ctx.restore();
+  }
+
+  // rings (shockwaves)
+  for(const r of rings){
+    ctx.globalAlpha = clamp(r.life/r.maxLife,0,1)*0.8;
+    ctx.strokeStyle = r.color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,6.283); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // ores
+  for(const o of ores){
+    ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(o.spin);
+    const col = o.v>=50?'#ffd166':(o.v>=25?'#b98bff':'#7df3ff');
+    ctx.shadowColor = col; ctx.shadowBlur = 12; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(0,-o.r); ctx.lineTo(o.r,0); ctx.lineTo(0,o.r); ctx.lineTo(-o.r,0); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle='#ffffff88'; ctx.lineWidth=1; ctx.stroke();
+    ctx.restore();
+  }
+
+  // spikes
+  for(const s of spikes){
+    ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.rot);
+    ctx.shadowColor = '#ff4d4d'; ctx.shadowBlur = 10;
+    ctx.fillStyle = '#ff5d5d'; ctx.beginPath();
+    const arms = 6;
+    for(let i=0;i<arms*2;i++){
+      const rr = i%2===0? s.r*1.5 : s.r*0.6;
+      const a = (i/(arms*2))*6.283;
+      const px = Math.cos(a)*rr, py = Math.sin(a)*rr;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle='#ffd0d0';
+    ctx.beginPath(); ctx.arc(0,0,s.r*0.35,0,6.283); ctx.fill();
+    ctx.restore();
+  }
+
+  // player core
+  ctx.save(); ctx.translate(P.x,P.y);
+  const blink = invuln>0 && Math.floor(invuln*14)%2===0;
+  const hot = P.instab/100;
+  if(!blink){
+    const glow = ctx.createRadialGradient(0,0,2,0,0,P.r*2.6);
+    glow.addColorStop(0, hot>0.6?'#ffb37a':'#bff8ff');
+    glow.addColorStop(0.4, hot>0.6?'#ff6a3d':'#57f0ff');
+    glow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0,0,P.r*2.6,0,6.283); ctx.fill();
+    ctx.fillStyle = hot>0.6? '#ff7a4d' : '#2be3c5';
+    ctx.beginPath(); ctx.arc(0,0,P.r,0,6.283); ctx.fill();
+    ctx.strokeStyle = '#eaffff'; ctx.lineWidth = 2; ctx.stroke();
+    // core eye/direction
+    ctx.fillStyle = '#062033';
+    ctx.beginPath(); ctx.arc(Math.cos(time*2)*3, Math.sin(time*2)*3, P.r*0.35, 0, 6.283); ctx.fill();
+    // orbit sparks
+    for(let i=0;i<3;i++){
+      const a = time*3 + i*2.09, rr = P.r+7+Math.sin(time*5+i)*2;
+      ctx.fillStyle = '#cffaff'; ctx.beginPath(); ctx.arc(Math.cos(a)*rr, Math.sin(a)*rr, 2, 0, 6.283); ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // particles
+  for(const p of parts){
+    ctx.globalAlpha = clamp(p.life/p.max,0,1);
+    ctx.fillStyle = p.color; ctx.fillRect(p.x-p.size/2, p.y-p.size/2, p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // floats
+  ctx.textAlign = 'center';
+  for(const f of floats){
+    ctx.globalAlpha = clamp(f.life/f.max,0,1);
+    ctx.fillStyle = f.color; ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = 'start';
+
+  // overheat vignette
+  if(P.instab>50 || meltWarn>0){
+    const a = (P.instab/100)*0.42 * (0.6+0.4*Math.sin(time*8));
+    const vg = ctx.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.75);
+    vg.addColorStop(0,'rgba(255,40,40,0)'); vg.addColorStop(1,`rgba(255,40,40,${clamp(a,0,0.5)})`);
+    ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
+  }
+  if(P.instab>85){
+    ctx.fillStyle = '#ff8a8a'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('⚠ 過載臨界！放電或放開磁場', W/2, 96); ctx.textAlign='start';
+  }
+  if(P.combo>=4 && state==='playing'){
+    ctx.fillStyle = 'rgba(255,209,102,0.85)'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('連段 x'+P.combo.toFixed(1)+'　尖刺吸力增強中', W/2, H-16); ctx.textAlign='start';
+  }
+  ctx.restore();
+}
+
+/* ---------- loop ---------- */
+function loop(ts){
+  const dt = Math.min(0.033, (ts-lastTs)/1000 || 0.016);
+  lastTs = ts;
+  if(state==='playing') update(dt);
+  else time += dt*0.0; // freeze field anim time during menu? keep static
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- input ---------- */
+window.addEventListener('keydown', (e)=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyK'].includes(e.code)) e.preventDefault();
+  if(e.repeat) return;
+  keys[e.code] = true; ensureAudio();
+  if(e.code==='Space'){
+    if(state==='menu') startGame();
+    else if(state==='ended'){ startGame(); }
+    else fieldHeld = true;
+  }
+  if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyK'){ if(state==='playing') doDischarge(); }
+  if(e.code==='Enter' && state==='menu') startGame();
+});
+window.addEventListener('keyup', (e)=>{
+  keys[e.code] = false;
+  if(e.code==='Space') fieldHeld = false;
+});
+window.addEventListener('blur', ()=>{ keys = {}; fieldHeld = false; });
+
+function bindHold(btn, on, off){
+  const d=(ev)=>{ ev.preventDefault(); ensureAudio(); btn.classList.add('on'); on(); };
+  const u=(ev)=>{ ev.preventDefault(); btn.classList.remove('on'); off(); };
+  btn.addEventListener('pointerdown', d);
+  btn.addEventListener('pointerup', u);
+  btn.addEventListener('pointerleave', u);
+  btn.addEventListener('pointercancel', u);
+}
+document.querySelectorAll('.tbtn[data-k]').forEach(btn=>{
+  const k = btn.dataset.k;
+  if(k==='left') bindHold(btn, ()=>keys['ArrowLeft']=true, ()=>keys['ArrowLeft']=false);
+  else if(k==='right') bindHold(btn, ()=>keys['ArrowRight']=true, ()=>keys['ArrowRight']=false);
+  else if(k==='up') bindHold(btn, ()=>keys['ArrowUp']=true, ()=>keys['ArrowUp']=false);
+  else if(k==='down') bindHold(btn, ()=>keys['ArrowDown']=true, ()=>keys['ArrowDown']=false);
+  else if(k==='field') bindHold(btn, ()=>{ if(state==='menu') startGame(); else if(state==='playing') fieldHeld=true; }, ()=>{ fieldHeld=false; });
+  else if(k==='discharge') bindHold(btn, ()=>{ if(state==='playing') doDischarge(); }, ()=>{});
+});
+
+// canvas pointer = field (desktop convenience)
+canvas.addEventListener('pointerdown', (ev)=>{ ev.preventDefault(); ensureAudio(); if(state==='playing') fieldHeld=true; });
+window.addEventListener('pointerup', ()=>{ fieldHeld=false; });
+
+document.getElementById('startBtn').addEventListener('click', ()=>startGame());
+document.getElementById('retryBtn').addEventListener('click', ()=>startGame());
+document.getElementById('backBtn').addEventListener('click', ()=>backToMenu());
+els.name.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); startGame(); } });
+window.addEventListener('touchmove', (e)=>{ if(e.target.closest('#touch')||e.target===canvas) e.preventDefault(); }, {passive:false});
+
+/* ---------- init ---------- */
+makeStars();
+els.name.value = localStorage.getItem(NAME_KEY) || '';
+renderBoard(els.menuBoard);
+renderBoard(els.endBoard);
+resetGame();
+state = 'menu';
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

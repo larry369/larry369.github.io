@@ -530,3 +530,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .profile .post-content > h2:first-of-type{margin-top:0}
 
 .footer{background:linear-gradient(180deg, transparent, var(--bg-soft))}
+/* =================== Games =================== */
+.games-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.game-play-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.game-play-actions{display:flex;gap:10px;flex-wrap:wrap}
+.game-frame-wrap{border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:#05080b;overflow:hidden;box-shadow:0 20px 50px -30px var(--card-glow)}
+.game-frame{width:100%;height:min(78vh,860px);min-height:640px;border:0;display:block;background:#000}
+@media(max-width:760px){.game-frame{min-height:72vh;height:72vh}}

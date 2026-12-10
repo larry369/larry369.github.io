@@ -1,0 +1,39 @@
+{{ define "main" }}
+<div class="games-page">
+    <div class="section-kicker">Playground</div>
+    <h1 class="section-title">遊戲實驗室</h1>
+    {{ .Content }}
+    <div class="featured-grid games-grid">
+        <a class="fun-card game-card" href="/games/play/?game=beyblade-2d">
+            <div class="fc-index">GAME / ARENA</div>
+            <h3>Beyblade 2D</h3>
+            <p>2D 陀螺對戰，撞擊、失衡、生存。</p>
+            <div class="fc-foot"><span>開始玩</span><span class="arr">→</span></div>
+        </a>
+        <a class="fun-card game-card" href="/games/play/?game=boomerang-blitz">
+            <div class="fc-index">GAME / ACTION</div>
+            <h3>Boomerang Blitz</h3>
+            <p>回力鏢戰鬥實驗，投擲、回收、連擊。</p>
+            <div class="fc-foot"><span>開始玩</span><span class="arr">→</span></div>
+        </a>
+        <a class="fun-card game-card" href="/games/play/?game=deep-net">
+            <div class="fc-index">GAME / SYSTEM</div>
+            <h3>Deep Net</h3>
+            <p>在網路深處穿梭的實驗型小遊戲。</p>
+            <div class="fc-foot"><span>開始玩</span><span class="arr">→</span></div>
+        </a>
+        <a class="fun-card game-card" href="/games/play/?game=pulse-tether">
+            <div class="fc-index">GAME / PHYSICS</div>
+            <h3>Pulse Tether</h3>
+            <p>用脈衝與牽引移動的物理小遊戲。</p>
+            <div class="fc-foot"><span>開始玩</span><span class="arr">→</span></div>
+        </a>
+        <a class="fun-card game-card" href="/games/play/?game=game-v5">
+            <div class="fc-index">GAME / PROTOTYPE</div>
+            <h3>Prototype v5</h3>
+            <p>最新一版的玩法原型實驗。</p>
+            <div class="fc-foot"><span>開始玩</span><span class="arr">→</span></div>
+        </a>
+    </div>
+</div>
+{{ end }}

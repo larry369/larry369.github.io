@@ -1,0 +1,955 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Deep Net 深網打撈</title>
+<style>
+  :root {
+    --bg:#081a2b; --panel:#0d253ae6; --accent:#5ee6ff;
+    --gold:#ffd166; --danger:#ff6b6b; --ok:#7dff9a;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html,body { margin:0; height:100%; background:#041018; color:#eaf6ff; font-family: "Segoe UI", "Noto Sans TC", system-ui, sans-serif; overflow:hidden; }
+  #wrap { position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
+  canvas { background:#062033; width:min(100vw, 900px); height:min(100vh, 600px); max-height:100vh; border:2px solid #2a5675; box-shadow:0 10px 40px #000a; touch-action:none; }
+  
+  .overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:20; }
+  .panel { pointer-events:auto; background:var(--panel); border:1px solid #5ea7c8; padding:22px 24px; border-radius:14px; width:min(92vw, 500px); text-align:center; backdrop-filter: blur(8px); box-shadow:0 12px 40px #000b; }
+  h1 { margin:0 0 8px; font-size:32px; color:var(--accent); letter-spacing:2px; text-shadow:0 2px 10px #5ee6ff44; }
+  p { margin:8px 0; line-height:1.5; color:#d7ecf7; font-size:15px; }
+  .small { font-size:13px; color:#9ec5db; }
+  
+  button { background:#1a6f96; color:#fff; border:1px solid #7fd6ff; padding:10px 18px; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; margin:6px; transition:0.15s; }
+  button:hover:not(:disabled) { background:#2591c2; transform:translateY(-1px); }
+  button:active:not(:disabled) { transform:translateY(1px); }
+  button:disabled { opacity:0.45; cursor:not-allowed; border-color:#4a738a; }
+  
+  input { padding:10px 14px; border-radius:8px; border:1px solid #6fb7d8; width:75%; font-size:16px; background:#091928; color:#fff; text-align:center; outline:none; user-select: text; -webkit-user-select: text; }
+  input:focus { border-color:var(--accent); box-shadow:0 0 8px #5ee6ff55; }
+
+  #hud { position:absolute; top:10px; left:50%; transform:translateX(-50%); width:min(98vw,890px); padding:4px 8px; display:flex; gap:6px; justify-content:space-between; flex-wrap:wrap; font-size:13px; pointer-events:none; z-index:10; }
+  #hud .pill { background:#062033cc; border:1px solid #3e7ea3; padding:5px 10px; border-radius:999px; backdrop-filter:blur(4px); display:flex; align-items:center; gap:4px; }
+  .o2-bar-wrap { width:60px; height:8px; background:#0a1926; border-radius:4px; overflow:hidden; display:inline-block; border:1px solid #3e7ea3; }
+  #hudO2Bar { height:100%; width:100%; background:var(--accent); transition:width 0.1s, background 0.2s; }
+
+  #shopBar { position:absolute; top:52px; left:50%; transform:translateX(-50%); background:#0b263be6; border:1px solid var(--gold); border-radius:12px; padding:8px 12px; display:none; gap:8px; align-items:center; z-index:15; box-shadow:0 6px 20px #0009; backdrop-filter:blur(6px); }
+  .shop-btn { padding:6px 10px; font-size:12px; margin:0; background:#154666; border-color:#7fd6ff; display:flex; flex-direction:column; align-items:center; min-width:95px; }
+  .shop-btn span { color:var(--gold); font-size:11px; margin-top:2px; }
+
+  #touch { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); width:min(98vw,890px); display:flex; justify-content:space-between; align-items:flex-end; padding:0 12px; pointer-events:none; z-index:10; }
+  .cluster { display:flex; gap:10px; pointer-events:auto; }
+  .tbtn { width:62px; height:62px; border-radius:16px; background:#11344dbb; border:1.5px solid #6fc5ea; color:#eaf9ff; font-weight:700; font-size:18px; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(2px); }
+  .tbtn.on { background:#2383b3; transform:scale(0.94); border-color:#fff; }
+  .tbtn.big { width:82px; height:82px; font-size:15px; background:#1a5a7acc; border-color:var(--gold); color:var(--gold); text-align:center; line-height:1.2; }
+  .tbtn.big.on { background:#2a7da6; }
+
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  td,th { padding:6px 4px; border-bottom:1px solid #2b5470; }
+  th { color:var(--accent); }
+
+  @media (max-width:650px){
+    h1{font-size:26px;}
+    .tbtn{width:54px;height:54px;}
+    .tbtn.big{width:74px;height:74px;font-size:14px;}
+    #shopBar { top: 82px; width: 94vw; justify-content: space-around; padding: 6px; }
+    .shop-btn { min-width: 82px; padding: 5px 6px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="900" height="600"></canvas>
+  
+  <div id="hud">
+    <div class="pill">👤 <span id="hudName">---</span></div>
+    <div class="pill">🫧 氧氣 <div class="o2-bar-wrap"><div id="hudO2Bar"></div></div> <span id="hudO2">100</span>%</div>
+    <div class="pill">🎒 負重 <span id="hudLoad">0</span>/<span id="hudCap">4</span> (<span style="color:var(--gold)">$<span id="hudCarry">0</span></span>)</div>
+    <div class="pill" style="border-color:var(--gold)">💰 總資產 $<span id="hudBank" style="color:var(--gold);font-weight:bold">0</span></div>
+    <div class="pill">❤️ <span id="hudHp">3</span></div>
+    <div class="pill">🌊 <span id="hudDepth">0</span>m</div>
+  </div>
+
+  <div id="shopBar">
+    <button class="shop-btn" id="upgO2">升級氧氣瓶<span id="costO2">$100</span></button>
+    <button class="shop-btn" id="upgCap">擴充打撈網<span id="costCap">$120</span></button>
+    <button class="shop-btn" id="upgSpd">強化推進器<span id="costSpd">$100</span></button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="panel" id="menuPanel">
+      <h1>DEEP NET</h1>
+      <p>駕駛潛水員下潛打撈寶物。<b>負重越多游越慢、耗氧越快</b>。<br>在氧氣耗盡前回到海面補給船旁<b>「存貨」</b>並升級裝備！</p>
+      <p class="small">💡 提示：深海寶物價值極高，但水流強勁且水母密集。</p>
+      <p><input id="nameInput" maxlength="12" placeholder="輸入潛水員代號"></p>
+      <button id="startBtn">開始出航</button>
+      <p class="small">鍵盤：WASD / 方向鍵移動，空白鍵 抓取/存貨</p>
+      <div id="menuBoard"></div>
+    </div>
+
+    <div class="panel" id="endPanel" style="display:none">
+      <h1 id="endTitle">任務結束</h1>
+      <p id="endReason"></p>
+      <p style="font-size:22px;color:var(--gold);font-weight:bold">最終總資產：$<span id="finalScore">0</span></p>
+      <div id="endBoard"></div>
+      <button id="retryBtn">再潛一次</button>
+      <button id="backBtn">回主選單</button>
+    </div>
+  </div>
+
+  <div id="touch">
+    <div class="cluster">
+      <div class="tbtn" data-k="left">◀</div>
+      <div class="tbtn" data-k="right">▶</div>
+    </div>
+    <div class="cluster">
+      <div class="tbtn big" data-k="grab" id="touchGrabBtn">抓取<br>存貨</div>
+    </div>
+    <div class="cluster">
+      <div class="tbtn" data-k="up">▲</div>
+      <div class="tbtn" data-k="down">▼</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const surfaceY = 95;
+  const maxDepthMeters = 120;
+  const seaBottom = H - 36;
+
+  const hud = {
+    name: document.getElementById('hudName'),
+    o2: document.getElementById('hudO2'),
+    o2Bar: document.getElementById('hudO2Bar'),
+    load: document.getElementById('hudLoad'),
+    cap: document.getElementById('hudCap'),
+    carry: document.getElementById('hudCarry'),
+    bank: document.getElementById('hudBank'),
+    hp: document.getElementById('hudHp'),
+    depth: document.getElementById('hudDepth')
+  };
+
+  const overlay = document.getElementById('overlay');
+  const menuPanel = document.getElementById('menuPanel');
+  const endPanel = document.getElementById('endPanel');
+  const shopBar = document.getElementById('shopBar');
+  const nameInput = document.getElementById('nameInput');
+
+  const STORAGE_KEY = 'deep_net_scores_v2';
+  const STORAGE_NAME = 'deep_net_name_v1';
+
+  let state = 'menu';
+  let keys = {};
+  let player, treasures, hazards, particles, bubbles, floatTexts, seaweeds;
+  let scoreBanked, totalEarned, hp, timeAlive, spawnTimer, hazardTimer, shake, lowO2Timer;
+  let audioCtx = null;
+  let lastTs = 0;
+
+  let upgrades = {
+    o2: { lv: 1, cost: 100, max: 5 },
+    cap: { lv: 1, cost: 120, max: 5 },
+    spd: { lv: 1, cost: 100, max: 5 }
+  };
+
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function rand(a, b){ return Math.random() * (b - a) + a; }
+  function lerp(a, b, t){ return a + (b - a) * t; }
+
+  function ensureAudio(){
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  }
+  function beep(freq=440, dur=0.12, type='sine', vol=0.07, slide=0){
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfxGrab(){ beep(520, 0.08, 'triangle', 0.08, 260); setTimeout(()=>beep(880, 0.09, 'sine', 0.06, 120), 40); }
+  function sfxBank(){ beep(440, 0.08, 'sine', 0.08, 110); setTimeout(()=>beep(554, 0.08, 'sine', 0.08, 110), 70); setTimeout(()=>beep(659, 0.14, 'sine', 0.09, 150), 140); }
+  function sfxUpgrade(){ beep(300, 0.08, 'square', 0.06, 300); setTimeout(()=>beep(600, 0.15, 'triangle', 0.08, 400), 80); }
+  function sfxHit(){ beep(130, 0.22, 'sawtooth', 0.09, -70); }
+  function sfxDie(){ beep(220, 0.2, 'triangle', 0.07, -120); setTimeout(()=>beep(110, 0.4, 'sawtooth', 0.07, -40), 130); }
+  function sfxEmpty(){ beep(180, 0.07, 'sine', 0.04, -30); }
+  function sfxHeartbeat(){ beep(95, 0.08, 'sine', 0.09, -20); setTimeout(()=>beep(85, 0.1, 'sine', 0.07, -20), 140); }
+
+  function loadScores(){
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){ return []; }
+  }
+  function saveScores(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 5))); }
+  function addScore(name, score){
+    const list = loadScores();
+    list.push({ name, score, date: new Date().toLocaleDateString('zh-Hant-TW') });
+    list.sort((a, b) => b.score - a.score);
+    saveScores(list);
+  }
+  function renderBoard(el, highlightName, highlightScore){
+    const list = loadScores();
+    if (!list.length){
+      el.innerHTML = '<p class="small">尚無紀錄，快來寫下深海傳說！</p>';
+      return;
+    }
+    let html = '<table><tr><th>名次</th><th>潛水員</th><th>總資產</th><th>日期</th></tr>';
+    list.forEach((r, i) => {
+      const mark = (r.name === highlightName && r.score === highlightScore) ? ' style="color:#ffd166;font-weight:bold"' : '';
+      html += `<tr${mark}><td>#${i+1}</td><td>${escapeHtml(r.name)}</td><td>$${r.score}</td><td>${r.date||''}</td></tr>`;
+    });
+    html += '</table>';
+    el.innerHTML = html;
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+  function addFloatText(x, y, text, color='#fff', size=15){
+    floatTexts.push({ x, y, text, color, size, life: 1.1, maxLife: 1.1, vy: -32 });
+  }
+
+  function initEnvironment(){
+    seaweeds = [];
+    for(let i=0; i<22; i++){
+      seaweeds.push({
+        x: rand(20, W-20),
+        h: rand(25, 65),
+        segs: Math.floor(rand(4, 7)),
+        phase: rand(0, Math.PI*2),
+        color: Math.random() > 0.5 ? '#1b5e43' : '#247353'
+      });
+    }
+  }
+
+  function resetGame(){
+    const savedName = localStorage.getItem(STORAGE_NAME) || '';
+    upgrades = {
+      o2: { lv: 1, cost: 100, max: 5 },
+      cap: { lv: 1, cost: 120, max: 5 },
+      spd: { lv: 1, cost: 100, max: 5 }
+    };
+    player = {
+      x: W * 0.5, y: surfaceY - 8,
+      vx: 0, vy: 0, r: 14,
+      o2: 100, maxO2: 100,
+      load: 0, cap: 4, carryValue: 0,
+      spdMult: 1.0,
+      facing: 1, invuln: 0,
+      nearestTreasure: null,
+      name: (nameInput.value.trim() || savedName || 'Diver').slice(0, 12)
+    };
+    localStorage.setItem(STORAGE_NAME, player.name);
+
+    treasures = [];
+    hazards = [];
+    particles = [];
+    bubbles = [];
+    floatTexts = [];
+    scoreBanked = 0;
+    totalEarned = 0;
+    hp = 3;
+    timeAlive = 0;
+    spawnTimer = 0;
+    hazardTimer = 0;
+    shake = 0;
+    lowO2Timer = 0;
+
+    initEnvironment();
+    for(let i=0; i<9; i++) spawnTreasure(true);
+    for(let i=0; i<4; i++) spawnHazard(true);
+    hud.name.textContent = player.name;
+    updateShopUI();
+    updateHud();
+  }
+
+  function depthMeters(y){
+    return clamp(Math.round((y - surfaceY) / (seaBottom - surfaceY) * maxDepthMeters), 0, maxDepthMeters);
+  }
+
+  function spawnTreasure(randomY){
+    const y = randomY ? rand(surfaceY + 55, seaBottom - 18) : rand(surfaceY + 70, seaBottom - 18);
+    const depthBias = clamp((y - surfaceY) / (seaBottom - surfaceY), 0, 1);
+    const tierRoll = Math.random() + depthBias * 0.65;
+    let type = 'shell';
+    if (tierRoll > 1.22) type = 'gem';
+    else if (tierRoll > 0.78) type = 'coin';
+
+    const def = {
+      shell: { value: 35, r: 11, color: '#f4d7a1', label: '珍珠貝' },
+      coin:  { value: 80, r: 10, color: '#ffd166', label: '古金幣' },
+      gem:   { value: 160, r: 10, color: '#5ee6ff', label: '深海鑽' }
+    }[type];
+
+    treasures.push({
+      x: rand(35, W - 35), y, baseY: y,
+      r: def.r, value: def.value, type,
+      color: def.color, label: def.label,
+      bob: rand(0, Math.PI * 2)
+    });
+  }
+
+  function spawnHazard(randomY){
+    const y = randomY ? rand(surfaceY + 110, seaBottom - 25) : rand(surfaceY + 130, seaBottom - 25);
+    const fromLeft = Math.random() < 0.5;
+    const depth = clamp((y - surfaceY) / (seaBottom - surfaceY), 0.1, 1);
+    const speed = (32 + depth * 55 + Math.random() * 25) * (fromLeft ? 1 : -1);
+    hazards.push({
+      x: fromLeft ? -30 : W + 30, y,
+      r: 15 + Math.random() * 9,
+      vx: speed, vy: rand(-6, 6),
+      wob: rand(0, Math.PI * 2),
+      hue: rand(0, 1)
+    });
+  }
+
+  function addParticles(x, y, color, count, spd=70){
+    for(let i=0; i<count; i++){
+      const a = rand(0, Math.PI * 2);
+      const m = rand(spd * 0.25, spd);
+      const life = rand(0.3, 0.75);
+      particles.push({ x, y, vx: Math.cos(a)*m, vy: Math.sin(a)*m, life, max: life, color, size: rand(2, 4.5) });
+    }
+  }
+
+  function addBubble(x, y){
+    const life = rand(0.7, 1.5);
+    bubbles.push({ x: x + rand(-5, 5), y: y + rand(-4, 4), r: rand(2, 4.5), vy: rand(-32, -58), life, max: life });
+  }
+
+  function updateShopUI(){
+    const setBtn = (id, costId, u) => {
+      const btn = document.getElementById(id);
+      const costEl = document.getElementById(costId);
+      if (u.lv >= u.max) {
+        btn.disabled = true;
+        costEl.textContent = '已滿級';
+      } else {
+        btn.disabled = scoreBanked < u.cost;
+        costEl.textContent = `$${u.cost} (Lv.${u.lv})`;
+      }
+    };
+    setBtn('upgO2', 'costO2', upgrades.o2);
+    setBtn('upgCap', 'costCap', upgrades.cap);
+    setBtn('upgSpd', 'costSpd', upgrades.spd);
+  }
+
+  function buyUpgrade(type){
+    ensureAudio();
+    const u = upgrades[type];
+    if (u.lv >= u.max || scoreBanked < u.cost) { sfxEmpty(); return; }
+    scoreBanked -= u.cost;
+    u.lv++;
+    u.cost = Math.round(u.cost * 1.65);
+
+    if (type === 'o2') {
+      player.maxO2 += 25;
+      player.o2 = player.maxO2;
+      addFloatText(player.x, player.y - 25, '氧氣上限提升！', '#5ee6ff', 16);
+    } else if (type === 'cap') {
+      player.cap += 2;
+      addFloatText(player.x, player.y - 25, '打撈網容量 +2！', '#ffd166', 16);
+    } else if (type === 'spd') {
+      player.spdMult += 0.15;
+      addFloatText(player.x, player.y - 25, '推進速度提升！', '#7dff9a', 16);
+    }
+    sfxUpgrade();
+    addParticles(player.x, player.y, '#ffd166', 20, 90);
+    updateShopUI();
+    updateHud();
+  }
+
+  document.getElementById('upgO2').addEventListener('click', () => buyUpgrade('o2'));
+  document.getElementById('upgCap').addEventListener('click', () => buyUpgrade('cap'));
+  document.getElementById('upgSpd').addEventListener('click', () => buyUpgrade('spd'));
+
+  function startGame(){
+    ensureAudio();
+    resetGame();
+    state = 'playing';
+    overlay.style.display = 'none';
+    menuPanel.style.display = 'none';
+    endPanel.style.display = 'none';
+    addFloatText(W * 0.5, surfaceY + 40, '下潛尋寶吧！', '#9ef3ff', 18);
+  }
+
+  function endGame(reason){
+    state = 'ended';
+    shopBar.style.display = 'none';
+    overlay.style.display = 'flex';
+    menuPanel.style.display = 'none';
+    endPanel.style.display = 'block';
+    document.getElementById('endReason').textContent = reason;
+    document.getElementById('finalScore').textContent = totalEarned;
+    addScore(player.name, totalEarned);
+    renderBoard(document.getElementById('endBoard'), player.name, totalEarned);
+    renderBoard(document.getElementById('menuBoard'));
+    sfxDie();
+  }
+
+  function backToMenu(){
+    state = 'menu';
+    shopBar.style.display = 'none';
+    overlay.style.display = 'flex';
+    menuPanel.style.display = 'block';
+    endPanel.style.display = 'none';
+    renderBoard(document.getElementById('menuBoard'));
+  }
+
+  function tryGrabOrBank(){
+    if (state !== 'playing') return;
+    const nearBoat = player.y < surfaceY + 32 && Math.abs(player.x - W * 0.5) < 105;
+
+    if (nearBoat) {
+      if (player.carryValue > 0 || player.load > 0) {
+        const got = player.carryValue;
+        scoreBanked += got;
+        totalEarned += got;
+        player.carryValue = 0;
+        player.load = 0;
+        player.o2 = Math.min(player.maxO2, player.o2 + 25);
+        addParticles(W * 0.5, surfaceY - 5, '#7dff9a', 22, 100);
+        addFloatText(player.x, player.y - 20, `存貨成功 +$${got}`, '#7dff9a', 18);
+        sfxBank();
+        updateShopUI();
+        updateHud();
+      } else {
+        player.o2 = Math.min(player.maxO2, player.o2 + 15);
+        addFloatText(player.x, player.y - 20, '快速換氣！', '#9ef3ff', 14);
+        beep(360, 0.06, 'sine', 0.04, 80);
+        updateHud();
+      }
+      return;
+    }
+
+    if (player.nearestTreasure) {
+      if (player.load >= player.cap) {
+        addFloatText(player.x, player.y - 22, '背包已滿！快回船上', '#ff8080', 15);
+        sfxEmpty();
+        return;
+      }
+      const idx = treasures.indexOf(player.nearestTreasure);
+      if (idx >= 0) {
+        const t = treasures.splice(idx, 1)[0];
+        player.load += 1;
+        player.carryValue += t.value;
+        addParticles(t.x, t.y, t.color, 14, 85);
+        addFloatText(t.x, t.y - 10, `${t.label} +$${t.value}`, t.color, 15);
+        sfxGrab();
+        spawnTreasure(false);
+        if (Math.random() < 0.4) spawnTreasure(false);
+        updateHud();
+      }
+    } else {
+      sfxEmpty();
+    }
+  }
+
+  function updateHud(){
+    const o2Pct = Math.max(0, Math.round((player.o2 / player.maxO2) * 100));
+    hud.o2.textContent = o2Pct;
+    hud.o2Bar.style.width = o2Pct + '%';
+    hud.o2Bar.style.background = o2Pct < 25 ? '#ff6b6b' : (o2Pct < 50 ? '#ffd166' : '#5ee6ff');
+    hud.o2.style.color = o2Pct < 25 ? '#ff8080' : '#eaf6ff';
+
+    hud.load.textContent = player.load;
+    hud.cap.textContent = player.cap;
+    hud.carry.textContent = player.carryValue;
+    hud.bank.textContent = scoreBanked;
+    hud.hp.textContent = hp;
+    hud.depth.textContent = depthMeters(player.y);
+  }
+
+  function update(dt){
+    timeAlive += dt;
+    if (shake > 0) shake = Math.max(0, shake - dt * 20);
+
+    const left = keys['ArrowLeft'] || keys['KeyA'];
+    const right = keys['ArrowRight'] || keys['KeyD'];
+    const up = keys['ArrowUp'] || keys['KeyW'];
+    const down = keys['ArrowDown'] || keys['KeyS'];
+
+    const depth = clamp((player.y - surfaceY) / (seaBottom - surfaceY), 0, 1);
+    const loadPenalty = 1 - (player.load / player.cap) * 0.35;
+    const speed = (105 + (1 - depth) * 20) * loadPenalty * player.spdMult;
+
+    let ax = 0, ay = 0;
+    if (left) ax -= 1;
+    if (right) ax += 1;
+    if (up) ay -= 1;
+    if (down) ay += 1;
+    if (ax && ay) { const inv = 1 / Math.sqrt(2); ax *= inv; ay *= inv; }
+    if (ax !== 0) player.facing = Math.sign(ax);
+
+    const currentForce = (16 + depth * 50 + Math.min(20, timeAlive * 0.12));
+    const current = Math.sin(timeAlive * 0.4 + depth * 2) * currentForce * (0.35 + depth);
+
+    player.vx = lerp(player.vx, ax * speed + current * 0.25, 0.1);
+    player.vy = lerp(player.vy, ay * speed * 0.88 + 8, 0.1);
+    player.x = clamp(player.x + player.vx * dt, 20, W - 20);
+    player.y = clamp(player.y + player.vy * dt, surfaceY - 14, seaBottom - 10);
+
+    const nearBoat = player.y < surfaceY + 32 && Math.abs(player.x - W * 0.5) < 105;
+    if (nearBoat) {
+      player.o2 = Math.min(player.maxO2, player.o2 + dt * (player.load > 0 ? 6 : 16));
+      if (shopBar.style.display !== 'flex') {
+        shopBar.style.display = 'flex';
+        updateShopUI();
+      }
+    } else {
+      if (shopBar.style.display !== 'none') shopBar.style.display = 'none';
+      const drain = (2.1 + depth * 6.2 + player.load * 1.15);
+      player.o2 -= drain * dt;
+    }
+
+    if (player.o2 / player.maxO2 < 0.25 && player.o2 > 0) {
+      lowO2Timer -= dt;
+      if (lowO2Timer <= 0) {
+        sfxHeartbeat();
+        lowO2Timer = 0.85;
+      }
+    }
+
+    if (player.o2 <= 0) {
+      player.o2 = 0;
+      hp -= 1;
+      shake = 12;
+      addParticles(player.x, player.y, '#ff8a8a', 24, 110);
+      const lost = player.carryValue;
+      player.load = 0;
+      player.carryValue = 0;
+      addFloatText(W * 0.5, surfaceY + 30, lost > 0 ? `缺氧昏厥！損失 $${lost}` : '缺氧昏厥！被救回船上', '#ff6b6b', 17);
+      sfxHit();
+      player.x = W * 0.5;
+      player.y = surfaceY - 8;
+      player.vx = 0; player.vy = 0;
+      player.o2 = player.maxO2 * 0.5;
+      if (hp <= 0) {
+        updateHud();
+        endGame('潛水員體力耗盡，救援隊被迫中止任務。');
+        return;
+      }
+    }
+
+    let best = null, bestD = 9999;
+    for (const t of treasures) {
+      t.bob += dt * 2;
+      t.y = t.baseY + Math.sin(t.bob) * 4;
+      const d = Math.hypot(t.x - player.x, t.y - player.y);
+      if (d < t.r + player.r + 22 && d < bestD) {
+        bestD = d;
+        best = t;
+      }
+    }
+    player.nearestTreasure = best;
+
+    const touchGrabBtn = document.getElementById('touchGrabBtn');
+    if (nearBoat && player.load > 0) touchGrabBtn.innerHTML = '存貨<br>換錢';
+    else if (best) touchGrabBtn.innerHTML = '撈取<br>寶物';
+    else touchGrabBtn.innerHTML = '抓取<br>存貨';
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0 && treasures.length < 13) {
+      spawnTreasure(false);
+      spawnTimer = rand(1.1, 2.0);
+    }
+    hazardTimer -= dt;
+    const hazardTarget = 4 + Math.floor(timeAlive / 25) + Math.floor(depth * 2);
+    if (hazardTimer <= 0 && hazards.length < hazardTarget) {
+      spawnHazard(false);
+      hazardTimer = rand(1.4, 2.6);
+    }
+
+    for (let i = hazards.length - 1; i >= 0; i--) {
+      const h = hazards[i];
+      h.wob += dt * (1.8 + depth);
+      h.x += h.vx * dt;
+      h.y += Math.sin(h.wob) * 20 * dt + h.vy * dt * 0.1;
+      h.y = clamp(h.y, surfaceY + 45, seaBottom - 12);
+
+      if (h.x < -80 || h.x > W + 80) { hazards.splice(i, 1); continue; }
+
+      const d = Math.hypot(h.x - player.x, h.y - player.y);
+      if (d < h.r + player.r - 3 && player.invuln <= 0) {
+        player.invuln = 1.3;
+        hp -= 1;
+        shake = 14;
+        addParticles(player.x, player.y, '#ff9aa0', 22, 120);
+        if (player.load > 0) {
+          const lost = Math.min(player.carryValue, Math.max(25, Math.floor(player.carryValue / player.load)));
+          player.load -= 1;
+          player.carryValue -= lost;
+          treasures.push({
+            x: clamp(player.x + rand(-25, 25), 30, W - 30),
+            y: clamp(player.y + 15, surfaceY + 60, seaBottom - 20),
+            baseY: clamp(player.y + 15, surfaceY + 60, seaBottom - 20),
+            r: 10, value: lost, type: 'coin', color: '#ffd166', label: '散落金幣', bob: rand(0, 6)
+          });
+          addFloatText(player.x, player.y - 20, `觸電！掉落 $${lost}`, '#ff8080', 16);
+        } else {
+          addFloatText(player.x, player.y - 20, '被水母電傷！', '#ff8080', 16);
+        }
+        sfxHit();
+        player.vx += (player.x - h.x) * 2.5;
+        player.vy -= 40;
+        if (hp <= 0) {
+          updateHud();
+          endGame('遭深海生物電擊過重，無法繼續作業。');
+          return;
+        }
+      }
+    }
+
+    if (player.invuln > 0) player.invuln -= dt;
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 22 * dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    if (Math.random() < 0.35) addBubble(player.x - player.facing * 8, player.y - 10);
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      b.life -= dt; b.y += b.vy * dt; b.x += Math.sin((b.max - b.life) * 6) * 8 * dt;
+      if (b.life <= 0 || b.y < surfaceY - 8) bubbles.splice(i, 1);
+    }
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const f = floatTexts[i];
+      f.life -= dt; f.y += f.vy * dt; f.vy *= 0.96;
+      if (f.life <= 0) floatTexts.splice(i, 1);
+    }
+
+    updateHud();
+  }
+
+  function draw(){
+    ctx.save();
+    if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+    ctx.clearRect(-20, -20, W + 40, H + 40);
+
+    const sky = ctx.createLinearGradient(0, 0, 0, surfaceY + 20);
+    sky.addColorStop(0, '#78c9f5');
+    sky.addColorStop(1, '#4ea8d4');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, surfaceY + 20);
+
+    ctx.fillStyle = '#fff0a8';
+    ctx.beginPath(); ctx.arc(W - 110, 52, 24, 0, Math.PI * 2); ctx.fill();
+
+    const sea = ctx.createLinearGradient(0, surfaceY, 0, H);
+    sea.addColorStop(0, '#2e8eb8');
+    sea.addColorStop(0.3, '#155c87');
+    sea.addColorStop(0.65, '#0a3759');
+    sea.addColorStop(1, '#041726');
+    ctx.fillStyle = sea;
+    ctx.fillRect(0, surfaceY, W, H - surfaceY);
+
+    ctx.save();
+    ctx.globalAlpha = 0.07;
+    for (let i = 0; i < 5; i++) {
+      const x = 110 + i * 165 + Math.sin(timeAlive * 0.3 + i) * 15;
+      ctx.beginPath();
+      ctx.moveTo(x - 25, surfaceY); ctx.lineTo(x + 25, surfaceY);
+      ctx.lineTo(x + 100, H); ctx.lineTo(x - 80, H);
+      ctx.closePath();
+      ctx.fillStyle = '#d8f7ff';
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    for (let m = 20; m <= 120; m += 20) {
+      const y = surfaceY + (m / maxDepthMeters) * (seaBottom - surfaceY);
+      ctx.fillRect(0, y, W, 1);
+      ctx.fillText(m + 'm', 10, y - 4);
+    }
+
+    for (const sw of seaweeds) {
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sw.x, seaBottom + 5);
+      const segH = sw.h / sw.segs;
+      for (let s = 1; s <= sw.segs; s++) {
+        const sway = Math.sin(timeAlive * 1.8 + sw.phase + s * 0.6) * (s * 3);
+        ctx.lineTo(sw.x + sway, seaBottom + 5 - s * segH);
+      }
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#13241a';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 30) {
+      ctx.lineTo(x, seaBottom + Math.sin(x * 0.04) * 5);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    const bx = W * 0.5, by = surfaceY;
+    const nearBoat = state === 'playing' && player.y < surfaceY + 32 && Math.abs(player.x - bx) < 105;
+
+    const zoneGrad = ctx.createRadialGradient(bx, by + 10, 10, bx, by + 10, 105);
+    zoneGrad.addColorStop(0, nearBoat ? 'rgba(125, 255, 154, 0.28)' : 'rgba(94, 230, 255, 0.14)');
+    zoneGrad.addColorStop(1, 'rgba(94, 230, 255, 0)');
+    ctx.fillStyle = zoneGrad;
+    ctx.beginPath(); ctx.arc(bx, by + 10, 105, 0, Math.PI); ctx.fill();
+
+    const boatBob = Math.sin(timeAlive * 2.2) * 2;
+    ctx.save();
+    ctx.translate(bx, by + boatBob);
+    ctx.fillStyle = '#754e2e';
+    ctx.beginPath();
+    ctx.moveTo(-92, -8); ctx.lineTo(92, -8); ctx.lineTo(68, 20); ctx.lineTo(-68, 20);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d4a86e';
+    ctx.fillRect(-24, -36, 48, 28);
+    ctx.fillStyle = '#5ee6ff';
+    ctx.fillRect(-14, -28, 28, 12);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('補給船 (存貨/升級)', 0, -42);
+    ctx.restore();
+
+    for (const b of bubbles) {
+      ctx.globalAlpha = clamp(b.life / b.max, 0, 1) * 0.65;
+      ctx.strokeStyle = '#c9f2ff';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const t of treasures) {
+      const isTarget = (player && player.nearestTreasure === t);
+      ctx.save();
+      ctx.translate(t.x, t.y);
+
+      if (isTarget) {
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, t.r + 12 + Math.sin(timeAlive * 8) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.shadowColor = t.color;
+      ctx.shadowBlur = isTarget ? 18 : 10;
+      ctx.fillStyle = t.color;
+
+      if (t.type === 'gem') {
+        ctx.beginPath();
+        ctx.moveTo(0, -t.r - 2); ctx.lineTo(t.r, 0); ctx.lineTo(0, t.r + 2); ctx.lineTo(-t.r, 0);
+        ctx.closePath(); ctx.fill();
+      } else if (t.type === 'coin') {
+        ctx.beginPath(); ctx.arc(0, 0, t.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#9e6600'; ctx.lineWidth = 2; ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.ellipse(0, 0, t.r + 3, t.r - 1, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#b88d60'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = isTarget ? '#fff' : 'rgba(255,255,255,0.85)';
+      ctx.font = isTarget ? 'bold 12px sans-serif' : '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('$' + t.value, t.x, t.y + t.r + 15);
+    }
+
+    for (const h of hazards) {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      const pulse = Math.sin(h.wob * 2) * 0.1;
+      ctx.scale(1 + pulse, 1 - pulse);
+
+      const bodyGrad = ctx.createRadialGradient(-3, -4, 2, 0, 0, h.r);
+      bodyGrad.addColorStop(0, h.hue > 0.5 ? '#ffd1f5' : '#ffc2c2');
+      bodyGrad.addColorStop(1, h.hue > 0.5 ? '#b84299' : '#d64b5c');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, h.r, Math.PI, 0);
+      ctx.quadraticCurveTo(0, h.r * 0.35, -h.r, 0);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 210, 230, 0.85)';
+      ctx.lineWidth = 2;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * (h.r * 0.32), 0);
+        ctx.quadraticCurveTo(i * 5 + Math.sin(h.wob + i) * 4, h.r * 0.7, i * 4 + Math.sin(h.wob * 1.5 + i) * 6, h.r + 15);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (player) {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      const blink = player.invuln > 0 && Math.floor(player.invuln * 14) % 2 === 0;
+      if (!blink) {
+        ctx.strokeStyle = 'rgba(180, 230, 255, 0.2)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -player.r);
+        ctx.quadraticCurveTo(-20, -(player.y - surfaceY) * 0.5, (bx - player.x) * 0.25, -(player.y - surfaceY));
+        ctx.stroke();
+
+        ctx.fillStyle = '#8cbcd6';
+        ctx.beginPath(); ctx.roundRect(-player.facing * 12 - 3, -7, 6, 18, 3); ctx.fill();
+
+        const suit = ctx.createLinearGradient(-10, -10, 10, 16);
+        suit.addColorStop(0, '#2be3c5'); suit.addColorStop(1, '#0e7c8c');
+        ctx.fillStyle = suit;
+        ctx.beginPath(); ctx.roundRect(-10, -8, 20, 22, 8); ctx.fill();
+
+        ctx.fillStyle = '#182e47';
+        ctx.beginPath(); ctx.arc(0, -14, 9.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#9be8ff';
+        ctx.beginPath(); ctx.arc(player.facing * 2.5, -14.5, 5.2, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ffd166';
+        const kick = Math.sin(timeAlive * 10) * 0.25;
+        ctx.save(); ctx.translate(-6, 13); ctx.rotate(kick); ctx.fillRect(-4, 0, 7, 6); ctx.restore();
+        ctx.save(); ctx.translate(6, 13); ctx.rotate(-kick); ctx.fillRect(-3, 0, 7, 6); ctx.restore();
+
+        if (player.load > 0) {
+          ctx.fillStyle = '#9c622b';
+          ctx.beginPath(); ctx.roundRect(-player.facing * 14 - 4, -2, 10, 12, 3); ctx.fill();
+          ctx.fillStyle = '#ffd166';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(player.load, -player.facing * 14 + 1, 7);
+        }
+      }
+      ctx.restore();
+    }
+
+    for (const p of particles) {
+      ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const f of floatTexts) {
+      ctx.globalAlpha = clamp(f.life / f.maxLife, 0, 1);
+      ctx.fillStyle = f.color;
+      ctx.font = `bold ${f.size}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 4;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 12) {
+      const y = surfaceY + Math.sin(x * 0.04 + timeAlive * 2.2) * 2.5;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    if (player && (player.o2 / player.maxO2) < 0.25 && state === 'playing') {
+      const alpha = (0.3 + Math.sin(timeAlive * 8) * 0.12) * (1 - (player.o2 / (player.maxO2 * 0.25)));
+      const vig = ctx.createRadialGradient(W/2, H/2, H*0.3, W/2, H/2, W*0.6);
+      vig.addColorStop(0, 'rgba(255, 30, 30, 0)');
+      vig.addColorStop(1, `rgba(255, 30, 30, ${clamp(alpha, 0, 0.45)})`);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (nearBoat) {
+      ctx.fillStyle = 'rgba(6, 25, 40, 0.75)';
+      ctx.beginPath(); ctx.roundRect(bx - 135, surfaceY + 36, 270, 28, 8); ctx.fill();
+      ctx.fillStyle = player.load > 0 ? '#7dff9a' : '#9ef3ff';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(player.load > 0 ? `按空白鍵：存入 $${player.carryValue} 換錢！` : '已連結補給船：氧氣恢復中，可點擊上方升級', bx, surfaceY + 54);
+    }
+
+    ctx.restore();
+  }
+
+  function loop(ts){
+    const dt = Math.min(0.033, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+    if (state === 'playing') update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) e.preventDefault();
+    if (e.repeat) return;
+    keys[e.code] = true;
+    ensureAudio();
+    if (e.code === 'Space') {
+      if (state === 'menu' || state === 'ended') startGame();
+      else tryGrabOrBank();
+    }
+    if (e.code === 'Enter' && state === 'menu') startGame();
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  function bindHold(btn, code){
+    const on = (ev) => { ev.preventDefault(); ensureAudio(); keys[code] = true; btn.classList.add('on'); };
+    const off = (ev) => { ev.preventDefault(); keys[code] = false; btn.classList.remove('on'); };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointerleave', off);
+    btn.addEventListener('pointercancel', off);
+  }
+  function bindTap(btn, fn){
+    const on = (ev) => { ev.preventDefault(); ensureAudio(); btn.classList.add('on'); fn(); };
+    const off = (ev) => { ev.preventDefault(); btn.classList.remove('on'); };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointerleave', off);
+    btn.addEventListener('pointercancel', off);
+  }
+
+  document.querySelectorAll('.tbtn[data-k]').forEach(btn => {
+    const k = btn.dataset.k;
+    if (k === 'left') bindHold(btn, 'ArrowLeft');
+    if (k === 'right') bindHold(btn, 'ArrowRight');
+    if (k === 'up') bindHold(btn, 'ArrowUp');
+    if (k === 'down') bindHold(btn, 'ArrowDown');
+    if (k === 'grab') bindTap(btn, () => {
+      if (state === 'menu' || state === 'ended') startGame();
+      else tryGrabOrBank();
+    });
+  });
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('retryBtn').addEventListener('click', startGame);
+  document.getElementById('backBtn').addEventListener('click', backToMenu);
+  nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); startGame(); } });
+
+  nameInput.value = localStorage.getItem(STORAGE_NAME) || '';
+  renderBoard(document.getElementById('menuBoard'));
+  resetGame();
+  state = 'menu';
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

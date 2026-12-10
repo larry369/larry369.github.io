@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>TILT RIVER 貪載之河</title>
+<style>
+  :root{ --mint:#7dffd0; --gold:#ffd166; --hot:#ff6b4a; --ink:#04161d; --pale:#eaf6ff; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; overflow:hidden; background:#031017; color:var(--pale);
+    font-family:"Segoe UI","Noto Sans TC",system-ui,sans-serif; user-select:none; -webkit-user-select:none; }
+  #wrap{ position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
+  canvas{ width:min(100vw,900px); height:min(100vh,600px); border:2px solid #17414a; border-radius:6px;
+    box-shadow:0 14px 54px #000c, inset 0 0 70px #00000066; background:#04181f; touch-action:manipulation; }
+  .overlay{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .overlay.hidden{ display:none; }
+  .panel{ pointer-events:auto; background:#061f27ee; border:1px solid #2b6a72; border-radius:16px;
+    padding:20px 24px; width:min(94vw,560px); text-align:center; box-shadow:0 14px 44px #000b; backdrop-filter:blur(5px); }
+  h1{ margin:0 0 2px; font-size:40px; letter-spacing:5px;
+    background:linear-gradient(90deg,#7dffd0,#ffd166,#ff9a5a); -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 4px 18px #7dffd033; }
+  .sub{ margin:0 0 12px; letter-spacing:9px; color:#8fd3d8; font-size:13px; }
+  p{ margin:8px 0; line-height:1.6; color:#d5ecf0; font-size:15px; }
+  .k{ color:var(--gold); font-weight:700; }
+  .small{ font-size:12.5px; color:#89b3ba; }
+  button{ background:#124a52; color:#eafcff; border:1px solid #57c9c9; padding:11px 22px; border-radius:10px;
+    font-size:16px; font-weight:700; cursor:pointer; margin:8px 4px 2px; transition:.12s; letter-spacing:1px; }
+  button:hover{ background:#1b6a74; } button:active{ transform:translateY(1px); }
+  input{ padding:10px 12px; border-radius:9px; border:1px solid #3d8d92; width:64%; font-size:16px;
+    background:#03171c; color:#fff; text-align:center; letter-spacing:1px; }
+  .board{ margin-top:12px; border-top:1px dashed #2b5d63; padding-top:8px; }
+  .row{ display:flex; justify-content:space-between; align-items:center; font-size:14px;
+    padding:4px 8px; background:#0a2b32; border-radius:7px; margin:4px 0; }
+  .row b{ color:var(--gold); }
+  .row .medal{ color:var(--mint); font-weight:700; }
+  #endTitle{ font-size:34px; letter-spacing:3px; }
+  #finalScore{ color:var(--gold); font-size:26px; }
+  #touch{ position:absolute; bottom:16px; left:50%; transform:translateX(-50%); width:min(100vw,900px);
+    display:none; justify-content:space-between; padding:0 18px; pointer-events:none; z-index:15; }
+  .tbtn{ pointer-events:auto; width:92px; height:78px; border-radius:16px; background:#0b2b33cc;
+    border:1px solid #57c9c9; color:#eafcff; font-size:26px; font-weight:800; touch-action:none; }
+  .tbtn.dump{ width:108px; font-size:18px; color:var(--gold); border-color:#c9a45a; background:#2a1f08cc; }
+  @media (hover:none) and (pointer:coarse){ #touch{ display:flex; } }
+  @media (max-width:820px){ #touch{ display:flex; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="900" height="600"></canvas>
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>TILT RIVER</h1>
+      <p class="sub">貪 載 之 河</p>
+      <p>駕筏承接漂流貨物，<span class="k">貨會壓在你接住的那一側</span>；越載越賺，也越容易翻。</p>
+      <p>用 <span class="k">左右操舵</span> 選邊上貨，靠 <span class="k">另一側對沖</span> 維持平衡；撐不住就 <span class="k">Space 丟掉較重側一箱</span>（會損失該箱貨值）。</p>
+      <p class="small">平衡滿載收益暴增 · 黃金貨補船體 · 急流期分數 ×2.5，但傾斜衝擊更猛</p>
+      <p><input id="nameInput" maxlength="12" placeholder="輸入你的名號"></p>
+      <button id="startBtn">出 航</button>
+      <p class="small">A / D 或 ← → 操舵　·　Space 丟貨　·　手機用下方按鍵</p>
+      <div id="menuBoard" class="board"></div>
+    </div>
+  </div>
+  <div id="end" class="overlay hidden">
+    <div class="panel">
+      <h1 id="endTitle">翻船了！</h1>
+      <p>最終分數 <b id="finalScore">0</b></p>
+      <p class="small" id="endStats"></p>
+      <div id="endBoard" class="board"></div>
+      <button id="againBtn">再 來 一 次</button>
+    </div>
+  </div>
+  <div id="touch">
+    <button id="tl" class="tbtn">◀</button>
+    <button id="td" class="tbtn dump">丟貨</button>
+    <button id="tr" class="tbtn">▶</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const W = 900, H = 600, RAFT_Y = 470, RAFT_HW = 82, TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
+const rand = (a,b) => a + Math.random() * (b - a);
+const FONT = '"Segoe UI","Noto Sans TC",system-ui,sans-serif';
+let state = 'menu', now = 0, score = 0, hull = 100, elapsed = 0, endReason = '';
+let raft = { x: W/2, vx: 0, tilt: 0, tiltV: 0 };
+let crates = [], rocks = [], whirls = [], cargo = [], parts = [], rings = [], texts = [];
+let keys = { left:false, right:false, dump:false };
+let spawnT = 0, rockT = 0, whirlT = 0, rapids = 0, nextRapids = 16, rapidT = 0;
+let shake = 0, danger = 0, dumpCd = 0, bannerT = 0, bannerText = '', bannerColor = '#ffd166';
+let stats = { caught:0, maxWeight:0, dumped:0 }, lastCreak = 0;
+let AC = null, master = null, noiseBuf = null, ambient = null;
+function initAudio(){
+  if (AC) return;
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.6; master.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520;
+    const g = AC.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(master); src.start(); ambient = g;
+  } catch(e){}
+} function setAmbient(v){ if (AC && ambient) ambient.gain.setTargetAtTime(v, AC.currentTime, 0.4); }
+function tone(freq, dur, type='sine', vol=0.2, to=null){
+  if (!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(freq, AC.currentTime);
+  if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), AC.currentTime + dur);
+  g.gain.setValueAtTime(vol, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+  o.connect(g); g.connect(master); o.start(); o.stop(AC.currentTime + dur + 0.03);
+} function noiseHit(dur, freq, vol, type='lowpass'){
+  if (!AC) return;
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = AC.createGain(); g.gain.setValueAtTime(vol, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(); s.stop(AC.currentTime + dur + 0.03);
+} function sfxCatch(){ tone(210, 0.12, 'triangle', 0.16, 260); noiseHit(0.16, 1100, 0.08, 'bandpass'); }
+function sfxHeavy(){ tone(115, 0.22, 'square', 0.18, 70); noiseHit(0.25, 600, 0.14); }
+function sfxGold(){ [660,880,1180].forEach((f,i)=>setTimeout(()=>tone(f,0.16,'sine',0.16), i*85)); }
+function sfxRock(){ tone(95, 0.34, 'sawtooth', 0.24, 34); noiseHit(0.3, 400, 0.22); }
+function sfxDump(){ noiseHit(0.2, 1600, 0.12, 'highpass'); tone(320, 0.1, 'triangle', 0.07, 150); }
+function sfxRapids(){ tone(440,0.12,'square',0.1); setTimeout(()=>tone(623,0.16,'square',0.1),120); }
+function sfxCreak(){ tone(72,0.16,'triangle',0.12,58); }
+function sfxCapsize(){ tone(78,0.7,'sawtooth',0.3,28); noiseHit(0.6, 420, 0.28); }
+function totalWeight(){ let s = 0; for (const c of cargo) s += c.w; return s; }
+function sideW(side){ let s = 0; for (const c of cargo) if (c.side === side) s += c.w; return s; }
+function haulRate(){ const tw = totalWeight(), centered = Math.abs(raft.tilt) < 0.13 && tw > 2;
+  return Math.pow(tw, 1.15) * (centered ? 2.6 : 1.05) * (rapids > 0 ? 2.5 : 1); } function showBanner(t, c, life){ bannerText = t; bannerColor = c; bannerT = life; }
+function burst(x,y,n,color,spd){
+  for (let i = 0; i < n; i++){
+    const a = rand(0, TAU), v = rand(spd*0.3, spd);
+    parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 40, g:rand(280,520),
+      life:rand(0.35,0.8), max:0.8, size:rand(2,5), color });
+  }
+} function ring(x,y,color,max){ rings.push({ x, y, r:8, life:1, color, max }); }
+function addText(x,y,t,color){ texts.push({ x, y, t, color, life:1 }); }
+function resetGame(){
+  score = 0; hull = 100; elapsed = 0; endReason = ''; raft = { x: W/2, vx: 0, tilt: 0, tiltV: 0 };
+  crates = []; rocks = []; whirls = []; cargo = []; parts = []; rings = []; texts = [];
+  spawnT = 0.5; rockT = 2.6; whirlT = 9; rapids = 0; nextRapids = 15; rapidT = 0;
+  shake = 0; danger = 0; dumpCd = 0; bannerT = 0; lastCreak = 0; stats = { caught:0, maxWeight:0, dumped:0 };
+} function startGame(){
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume();
+  const nm = $('nameInput').value.trim() || '無名筏夫'; try { localStorage.setItem('tiltRiverName', nm); } catch(e){}
+  resetGame(); state = 'playing'; $('menu').classList.add('hidden'); $('end').classList.add('hidden');
+  document.activeElement && document.activeElement.blur(); setAmbient(0.045);
+} function getScores(){
+  try { return JSON.parse(localStorage.getItem('tiltRiverScores') || '[]'); } catch(e){ return []; }
+} function saveScore(name, sc){
+  if (sc <= 0) return;
+  const list = getScores();
+  list.push({ name, score: sc });
+  list.sort((a,b) => b.score - a.score);
+  try { localStorage.setItem('tiltRiverScores', JSON.stringify(list.slice(0,5))); } catch(e){}
+} function renderBoard(id){
+  const el = $(id); el.innerHTML = '';
+  const list = getScores();
+  if (!list.length){
+    const p = document.createElement('p'); p.className = 'small';
+    p.textContent = '尚無紀錄，成為第一位筏夫！'; el.appendChild(p); return;
+  }
+  list.forEach((s,i) => {
+    const row = document.createElement('div'); row.className = 'row';
+    const l = document.createElement('span');
+    l.textContent = (i+1) + '. ' + s.name;
+    if (i === 0) l.className = 'medal';
+    const r = document.createElement('b'); r.textContent = s.score;
+    row.appendChild(l); row.appendChild(r); el.appendChild(row);
+  });
+} function endGame(reason){
+  if (state !== 'playing') return;
+  state = 'ended'; endReason = reason;
+  let nm = '無名筏夫'; try { nm = localStorage.getItem('tiltRiverName') || '無名筏夫'; } catch(e){}
+  saveScore(nm, Math.floor(score));
+  $('endTitle').textContent = reason === 'capsize' ? '翻船了！' : '沉沒了！';
+  $('finalScore').textContent = Math.floor(score);
+  $('endStats').textContent = '接貨 ' + stats.caught + ' 件 · 最高載重 ' + stats.maxWeight.toFixed(1) + ' · 棄貨 ' + stats.dumped + ' 件 · 存活 ' + Math.floor(elapsed) + 's';
+  renderBoard('endBoard');
+  $('end').classList.remove('hidden');
+  setAmbient(0);
+  if (reason === 'capsize'){
+    sfxCapsize(); shake = 30; ring(raft.x, RAFT_Y, '#ff6b4a', 220); burst(raft.x, RAFT_Y, 40, '#ffb37a', 320); raft.tiltV += 3.2;
+  } else {
+    sfxCapsize(); shake = 24; ring(raft.x, RAFT_Y, '#ff6b4a', 180);
+  }
+} function spawnCrate(riverSpeed){
+  const r = Math.random();
+  const heavyP = Math.min(0.1 + elapsed * 0.004, 0.4);
+  const goldP = 0.06 + (rapids > 0 ? 0.05 : 0);
+  let type = 'normal';
+  if (r < goldP) type = 'gold'; else if (r < goldP + heavyP) type = 'heavy';
+  let x = rand(100, W - 100);
+  if (type === 'gold' && whirls.length){
+    const w = whirls[Math.floor(Math.random() * whirls.length)];
+    x = clamp(w.x + rand(-34, 34), 100, W - 100);
+  }
+  const cfg = type === 'gold' ? { w:0.6, val:80, size:13 } : type === 'heavy' ? { w:2.4, val:30, size:19 } : { w:1, val:10, size:16 };
+  crates.push({ x, y:-42, w:cfg.w, val:cfg.val, size:cfg.size, type, speed: riverSpeed * rand(0.92,1.18),
+    rot:rand(0,TAU), spin:rand(-1.2,1.2), ph:rand(0,TAU), dead:false });
+} function spawnRock(riverSpeed){
+  rocks.push({ x:rand(95, W-95), y:-60, r:rand(17,30),
+    speed: riverSpeed * rand(1.0,1.15), rot:rand(0,TAU), spin:rand(-1,1),
+    seed:rand(0,10), dead:false });
+} function spawnWhirl(){
+  whirls.push({ x:rand(160, W-160), y:-100, r:rand(55,88),
+    rot:rand(0,TAU), dir: Math.random() < 0.5 ? -1 : 1, ph:rand(0,TAU), dead:false });
+} function catchCrate(c){
+  if (c.dead) return;
+  c.dead = true;
+  const side = c.x < raft.x ? -1 : 1;
+  const tw = totalWeight();
+  const gain = Math.round(c.val * (1 + Math.min(0.6, tw * 0.03)));
+  score += gain;
+  cargo.push({ side, w:c.w, val:c.val, type:c.type, size:c.size });
+  stats.caught++;
+  if (c.type === 'gold'){
+    hull = Math.min(100, hull + 12); sfxGold();
+    ring(raft.x, RAFT_Y, '#ffd166', 80); addText(c.x, c.y-12, '+船體', '#ffd166');
+  } else if (c.type === 'heavy'){ sfxHeavy(); }
+  else { sfxCatch(); }
+  const col = c.type === 'gold' ? '#ffd166' : c.type === 'heavy' ? '#9fb6c9' : '#e0a96d';
+  burst(c.x, c.y, c.type === 'gold' ? 16 : 10, col, 190);
+  addText(c.x, c.y - 10, '+' + gain, c.type === 'gold' ? '#ffd166' : '#eaf6ff');
+  shake = Math.min(16, shake + (c.type === 'heavy' ? 6 : 3));
+} function dumpCargo(){
+  if (!cargo.length) return;
+  const L = sideW(-1), R = sideW(1), side = R >= L ? 1 : -1;
+  let idx = -1;
+  for (let i = cargo.length - 1; i >= 0; i--) if (cargo[i].side === side){ idx = i; break; }
+  if (idx < 0) return;
+  const c = cargo.splice(idx, 1)[0];
+  stats.dumped++;
+  score = Math.max(0, score - c.val);
+  addText(raft.x + side * 42, RAFT_Y - 12, '棄貨', '#9fb8c4');
+  burst(raft.x + side * 50, RAFT_Y - 6, 8, '#cfe6ef', 150);
+  shake = Math.min(14, shake + 3);
+  sfxDump();
+} function hitRock(r){
+  r.dead = true;
+  hull -= 18; shake = Math.min(28, shake + 16);
+  burst(r.x, r.y, 20, '#8a9aa3', 240); ring(r.x, r.y, '#ff6b4a', 100);
+  addText(raft.x, RAFT_Y - 44, '-18 船體', '#ff6b4a');
+  sfxRock();
+  for (let i = 0; i < 2; i++){
+    if (!cargo.length) break;
+    cargo.splice(Math.floor(Math.random() * cargo.length), 1);
+    burst(raft.x, RAFT_Y - 10, 8, '#d9a36a', 170);
+  }
+  if (hull <= 0){ hull = 0; endGame('sunk'); }
+} function updateFX(dt){
+  for (const p of parts){
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt;
+    p.vx *= Math.pow(0.3, dt);
+  }
+  parts = parts.filter(p => p.life > 0);
+  for (const r of rings){ r.r += (r.max - r.r) * 6 * dt + 40 * dt; r.life -= dt * 1.6; }
+  rings = rings.filter(r => r.life > 0);
+  for (const t of texts){ t.y -= 34 * dt; t.life -= dt * 0.9; }
+  texts = texts.filter(t => t.life > 0);
+  shake *= Math.pow(0.001, dt);
+  bannerT = Math.max(0, bannerT - dt);
+} function update(dt){
+  now += dt;
+  updateFX(dt);
+  if (state === 'playing'){
+    elapsed += dt;
+    if (rapids > 0){
+      rapids -= dt; rapidT -= dt;
+      if (rapidT <= 0){
+        rapidT = 0.5;
+        const tw = totalWeight();
+        raft.tiltV += rand(-1,1) * (1.1 + tw * 0.07);
+        shake = Math.min(20, shake + 4);
+      }
+      if (rapids <= 0) showBanner('急流結束', '#7dffd0', 1.4);
+    } else {
+      nextRapids -= dt;
+      if (nextRapids <= 0){
+        rapids = 6.5; nextRapids = rand(18,24); rapidT = 0.2;
+        showBanner('急流來襲 ×2.5', '#ff9a5a', 2); sfxRapids();
+      }
+    }
+    const tw = totalWeight();
+    const agility = 1 - Math.min(0.42, tw * 0.028);
+    const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    raft.vx += steer * 1250 * agility * dt;
+    raft.vx *= Math.pow(0.02, dt);
+    for (const w of whirls){
+      const dx = w.x - raft.x, dy = w.y - RAFT_Y, d = Math.hypot(dx, dy) || 1;
+      if (d < w.r * 2.1){
+        const f = 1 - d / (w.r * 2.1);
+        raft.vx += (dx / d) * f * 280 * dt;
+        raft.tiltV += Math.sin(now * 3 + w.ph) * f * 0.7 * dt;
+      }
+    }
+    raft.x += raft.vx * dt;
+    if (raft.x < 90){ raft.x = 90; raft.vx = Math.abs(raft.vx) * 0.2; }
+    if (raft.x > W - 90){ raft.x = W - 90; raft.vx = -Math.abs(raft.vx) * 0.2; }
+    const riverSpeed = 125 + elapsed * 1.35 + (rapids > 0 ? 90 : 0);
+    spawnT -= dt;
+    if (spawnT <= 0){
+      spawnCrate(riverSpeed);
+      spawnT = Math.max(0.5, 1.05 - elapsed * 0.004) * (rapids > 0 ? 0.72 : 1);
+      if (Math.random() < 0.22) spawnCrate(riverSpeed);
+    }
+    rockT -= dt;
+    if (rockT <= 0){
+      spawnRock(riverSpeed);
+      rockT = Math.max(1.5, 3.2 - elapsed * 0.018) * (rapids > 0 ? 0.72 : 1);
+    }
+    whirlT -= dt;
+    if (whirlT <= 0){ spawnWhirl(); whirlT = rand(9,15); }
+    for (const c of crates){
+      c.y += c.speed * dt; c.rot += c.spin * dt;
+      c.x += Math.sin(now * 1.7 + c.ph) * 8 * dt;
+      if (!c.dead && c.y > RAFT_Y - 28 && c.y < RAFT_Y + 24 && Math.abs(c.x - raft.x) < RAFT_HW - 2) catchCrate(c);
+      if (c.y > H + 60) c.dead = true;
+    }
+    crates = crates.filter(c => !c.dead);
+    for (const r of rocks){
+      r.y += r.speed * dt; r.rot += r.spin * dt;
+      if (Math.abs(r.x - raft.x) < RAFT_HW * 0.95 + r.r * 0.6 && Math.abs(r.y - RAFT_Y) < 16 + r.r * 0.7) hitRock(r);
+      if (r.y > H + 70) r.dead = true;
+    }
+    rocks = rocks.filter(r => !r.dead);
+    for (const w of whirls){ w.y += 32 * dt; w.rot += w.dir * dt * 1.6; if (w.y > H + 130) w.dead = true; }
+    whirls = whirls.filter(w => !w.dead);
+    const L = sideW(-1), R = sideW(1);
+    const target = clamp((R - L) * 0.09, -1.1, 1.1);
+    raft.tiltV += (target - raft.tilt) * 42 * dt;
+    raft.tiltV -= raft.tiltV * 7.5 * dt;
+    raft.tilt += raft.tiltV * dt;
+    raft.tilt = clamp(raft.tilt, -1.4, 1.4);
+    if (Math.abs(raft.tilt) > 0.6){
+      danger += dt;
+      if (now - lastCreak > 0.45 && Math.abs(raft.tilt) > 0.72){ lastCreak = now; sfxCreak(); }
+    } else danger = Math.max(0, danger - dt * 1.5);
+    if (danger > 1.18) endGame('capsize');
+    dumpCd -= dt;
+    if (keys.dump && dumpCd <= 0 && cargo.length){ dumpCd = 0.15; dumpCargo(); }
+    if (state === 'playing'){
+      score += haulRate() * dt;
+      stats.maxWeight = Math.max(stats.maxWeight, tw);
+      if (Math.abs(raft.tilt) < 0.13 && tw > 2 && Math.random() < dt * 9){
+        burst(raft.x + rand(-60,60), RAFT_Y + rand(-6,10), 1, '#7dffd0', 30);
+      }
+    }
+  } else if (state === 'ended'){
+    raft.tiltV += (Math.sign(raft.tilt || 1) * 1.5 - raft.tilt) * 6 * dt;
+    raft.tilt += raft.tiltV * dt;
+  }
+} function rr(x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+} function drawWater(){
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#04141b'); g.addColorStop(0.5,'#062731'); g.addColorStop(1,'#041a21');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = '#07211d'; ctx.fillRect(0,0,64,H); ctx.fillRect(W-64,0,64,H);
+  ctx.fillStyle = '#0a2b25';
+  for (let i = 0; i < 18; i++){
+    const y = ((now * 40 + i * 44) % (H + 80)) - 40;
+    const x = 8 + ((i * 53) % 46);
+    ctx.fillRect(x, y, 10 + (i % 4) * 6, 5);
+    ctx.fillRect(W - 20 - (i * 37 % 34), (y + 220) % H, 9, 5);
+  }
+  ctx.save();
+  ctx.globalAlpha = 0.16 + (rapids > 0 ? 0.16 : 0);
+  for (let i = 0; i < 22; i++){
+    const seed = i * 137.13;
+    const y = ((now * (70 + i * 3) + i * 51) % 700) - 50;
+    const x = 80 + ((Math.sin(seed) + 1) / 2) * (W - 160) + Math.sin(now * 0.6 + i) * 20;
+    const len = 20 + ((i * 37) % 44);
+    ctx.strokeStyle = i % 5 === 0 ? '#57f0ff' : '#2f7f86';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x + len * 0.3, y - 6, x + len, y); ctx.stroke();
+  }
+  ctx.restore();
+  if (rapids > 0){
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.strokeStyle = '#9fe8ff'; ctx.lineWidth = 2;
+    for (let i = 0; i < 14; i++){
+      const x = 90 + ((i * 71 + now * 60) % (W - 180));
+      const y = (now * 420 + i * 90) % H;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 34); ctx.stroke();
+    }
+    ctx.restore();
+  }
+} function drawWhirls(){
+  for (const w of whirls){
+    ctx.save(); ctx.translate(w.x, w.y);
+    const gg = ctx.createRadialGradient(0,0,4,0,0,w.r);
+    gg.addColorStop(0,'rgba(2,12,16,0.75)'); gg.addColorStop(1,'rgba(20,90,100,0)');
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0,0,w.r,0,TAU); ctx.fill();
+    for (let k = 0; k < 4; k++){
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(120,220,235,' + (0.2 - k * 0.035) + ')';
+      ctx.lineWidth = 3;
+      const a0 = w.rot + k * 1.2;
+      ctx.arc(0, 0, w.r * (0.34 + k * 0.18), a0, a0 + 2.2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+} function drawFloatingCrate(c){
+  ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+  const s = c.size;
+  if (c.type === 'gold'){
+    const gg = ctx.createRadialGradient(0,0,2,0,0,26);
+    gg.addColorStop(0,'rgba(255,209,102,0.5)'); gg.addColorStop(1,'rgba(255,209,102,0)');
+    ctx.fillStyle = gg; ctx.fillRect(-26,-26,52,52);
+  }
+  ctx.fillStyle = c.type === 'gold' ? '#ffd166' : c.type === 'heavy' ? '#8ea6ba' : '#cf9556';
+  rr(-s/2,-s/2,s,s,3); ctx.fill();
+  ctx.strokeStyle = c.type === 'gold' ? '#a9791f' : c.type === 'heavy' ? '#40525f' : '#6b4522';
+  ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-s/2+3,-s/2+3); ctx.lineTo(s/2-3,s/2-3);
+  ctx.moveTo(s/2-3,-s/2+3); ctx.lineTo(-s/2+3,s/2-3);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fillRect(-s/2+2,-s/2+2,s*0.35,3);
+  ctx.restore();
+} function drawCrates(){ for (const c of crates) drawFloatingCrate(c); }
+function drawRocks(){
+  for (const r of rocks){
+    ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(r.rot);
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++){
+      const a = i / 9 * TAU;
+      const rad = r.r * (0.76 + 0.24 * Math.abs(Math.sin(i * 2.3 + r.seed)));
+      const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    const g = ctx.createLinearGradient(-r.r,-r.r,r.r,r.r);
+    g.addColorStop(0,'#93a3ab'); g.addColorStop(1,'#4a5a62');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = '#2b373d'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(20,28,32,0.55)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-r.r*0.3,-r.r*0.2); ctx.lineTo(r.r*0.15,r.r*0.1); ctx.lineTo(r.r*0.3,r.r*0.45); ctx.stroke();
+    ctx.restore();
+  }
+} function drawMiniCrate(lx,ly,c){
+  const s = c.type === 'heavy' ? 15 : c.type === 'gold' ? 11 : 12;
+  ctx.save(); ctx.translate(lx,ly);
+  if (c.type === 'gold'){ ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 10; }
+  ctx.fillStyle = c.type === 'heavy' ? '#8ea6ba' : c.type === 'gold' ? '#ffd166' : '#cf9556';
+  rr(-s/2,-s/2,s,s,2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = c.type === 'heavy' ? '#40525f' : c.type === 'gold' ? '#a9791f' : '#6b4522';
+  ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-s/2+2,-s/2+2); ctx.lineTo(s/2-2,s/2-2);
+  ctx.moveTo(s/2-2,-s/2+2); ctx.lineTo(-s/2+2,s/2-2);
+  ctx.stroke();
+  ctx.restore();
+} function drawCargoOnRaft(){
+  const byS = { '-1':[], '1':[] };
+  for (const c of cargo) byS[c.side].push(c);
+  for (const side of [-1,1]){
+    const arr = byS[side];
+    for (let i = 0; i < Math.min(arr.length, 8); i++){
+      const col = i % 2, row = Math.floor(i / 2);
+      drawMiniCrate(side * (30 + col * 15), -20 + row * 13, arr[i]);
+    }
+    if (arr.length > 8){
+      ctx.fillStyle = '#eaf6ff'; ctx.font = 'bold 11px ' + FONT; ctx.textAlign = 'center';
+      ctx.fillText('+' + (arr.length - 8), side * 46, 18);
+    }
+  }
+} function drawRaft(){
+  ctx.save(); ctx.translate(raft.x, RAFT_Y + 12); ctx.rotate(raft.tilt);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(-RAFT_HW - 6, -16, RAFT_HW * 2 + 12, 32, 14); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.translate(raft.x, RAFT_Y); ctx.rotate(raft.tilt);
+  const g = ctx.createLinearGradient(0,-18,0,18);
+  g.addColorStop(0,'#b9854a'); g.addColorStop(0.5,'#9a6a34'); g.addColorStop(1,'#7a5026');
+  ctx.fillStyle = g; rr(-RAFT_HW,-18,RAFT_HW*2,36,10); ctx.fill();
+  ctx.strokeStyle = '#4a3016'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = 'rgba(60,38,18,0.5)'; ctx.lineWidth = 1;
+  for (let i = -RAFT_HW + 16; i < RAFT_HW; i += 18){
+    ctx.beginPath(); ctx.moveTo(i,-16); ctx.lineTo(i,16); ctx.stroke();
+  }
+  ctx.fillStyle = '#5a3a1c';
+  ctx.fillRect(-RAFT_HW - 4,-20,8,40); ctx.fillRect(RAFT_HW - 4,-20,8,40);
+  if (state !== 'menu') drawCargoOnRaft();
+  ctx.strokeStyle = '#e0c090'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0,-14); ctx.lineTo(0,-70); ctx.stroke();
+  ctx.fillStyle = Math.abs(raft.tilt) > 0.6 ? '#ff6b4a' : '#57f0ff';
+  ctx.beginPath(); ctx.moveTo(0,-70); ctx.lineTo(24,-62); ctx.lineTo(0,-54); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  if (state === 'playing' && Math.abs(raft.tilt) < 0.13 && totalWeight() > 2){
+    ctx.save();
+    ctx.globalAlpha = 0.16 + Math.sin(now * 4) * 0.06;
+    ctx.strokeStyle = '#7dffd0'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(raft.x, RAFT_Y, RAFT_HW + 16, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+} function drawFX(){
+  for (const p of parts){
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (const r of rings){
+    ctx.globalAlpha = Math.max(0, r.life);
+    ctx.strokeStyle = r.color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  for (const t of texts){
+    ctx.globalAlpha = clamp(t.life, 0, 1);
+    ctx.fillStyle = t.color; ctx.font = 'bold 17px ' + FONT; ctx.textAlign = 'center';
+    ctx.fillText(t.t, t.x, t.y);
+  }
+  ctx.globalAlpha = 1;
+} function drawHUD(){
+  if (state === 'menu') return;
+  const tw = totalWeight();
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8fb8c0'; ctx.font = '12px ' + FONT;
+  ctx.fillText('SCORE', 22, 24);
+  ctx.fillStyle = '#eaf6ff'; ctx.font = 'bold 32px ' + FONT;
+  ctx.fillText(Math.floor(score), 22, 54);
+  ctx.font = '13px ' + FONT;
+  ctx.fillStyle = '#7dffd0';
+  ctx.fillText('載重 ' + tw.toFixed(1) + ' · 貨 ' + cargo.length, 22, 76);
+  ctx.fillStyle = '#9fc3cb';
+  ctx.fillText('收益 +' + Math.round(haulRate()) + '/s', 22, 96);
+  const mw = 300, mx = W/2, my = 30, half = mw/2 - 10;
+  ctx.fillStyle = 'rgba(3,12,16,0.75)'; rr(mx - mw/2, my - 11, mw, 22, 11); ctx.fill();
+  const dz = half * (0.6 / 1.1);
+  ctx.fillStyle = 'rgba(255,80,60,0.32)';
+  ctx.fillRect(mx - half, my - 8, half - dz, 16);
+  ctx.fillRect(mx + dz, my - 8, half - dz, 16);
+  ctx.strokeStyle = 'rgba(160,210,220,0.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(mx, my - 10); ctx.lineTo(mx, my + 10); ctx.stroke();
+  const t = clamp(raft.tilt / 1.1, -1, 1), px = mx + t * half;
+  ctx.beginPath(); ctx.arc(px, my, 7, 0, TAU);
+  ctx.fillStyle = Math.abs(raft.tilt) > 0.6 ? '#ff6b4a' : '#7dffd0'; ctx.fill();
+  ctx.strokeStyle = '#04141b'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#7fa8b0'; ctx.font = '11px ' + FONT;
+  ctx.fillText('左重', mx - mw/2 + 22, my + 4);
+  ctx.fillText('右重', mx + mw/2 - 22, my + 4);
+  if (rapids > 0){
+    ctx.fillStyle = '#ff9a5a'; ctx.font = 'bold 15px ' + FONT;
+    ctx.fillText('RAPIDS ×2.5  ' + rapids.toFixed(1) + 's', mx, 60);
+  }
+  const hw = 150, hx = W - 22 - hw;
+  ctx.textAlign = 'right'; ctx.fillStyle = '#8fb8c0'; ctx.font = '12px ' + FONT;
+  ctx.fillText('HULL ' + Math.max(0, Math.round(hull)), W - 22, 24);
+  ctx.fillStyle = 'rgba(3,12,16,0.75)'; rr(hx - 6, 30, hw + 12, 16, 8); ctx.fill();
+  ctx.fillStyle = hull > 50 ? '#7dffd0' : hull > 25 ? '#ffd166' : '#ff6b4a';
+  rr(hx, 34, hw * clamp(hull/100,0,1), 8, 4); ctx.fill();
+  ctx.fillStyle = '#9fc3cb'; ctx.font = '12px ' + FONT;
+  ctx.fillText('T ' + Math.floor(elapsed) + 's', W - 22, 68);
+  const dw = clamp(Math.max(danger / 1.18, (Math.abs(raft.tilt) - 0.45) / 0.5), 0, 1);
+  if (dw > 0){
+    ctx.save();
+    const vg = ctx.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,W*0.72);
+    vg.addColorStop(0,'rgba(255,60,40,0)'); vg.addColorStop(1,'rgba(255,50,30,' + (0.4*dw) + ')');
+    ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
+    ctx.restore();
+    if (danger > 0.25){
+      ctx.save();
+      ctx.globalAlpha = 0.6 + Math.sin(now * 14) * 0.35;
+      ctx.fillStyle = '#ff6b4a'; ctx.font = 'bold 20px ' + FONT; ctx.textAlign = 'center';
+      ctx.fillText('失 衡！丟貨！', raft.x, RAFT_Y - 92);
+      ctx.restore();
+    }
+  }
+  if (elapsed < 9 && state === 'playing'){
+    ctx.globalAlpha = clamp((9 - elapsed) / 2, 0, 1);
+    ctx.fillStyle = '#a9cdd3'; ctx.font = '13px ' + FONT; ctx.textAlign = 'center';
+    ctx.fillText('A / D 操舵　·　接貨會壓在該側　·　Space 丟掉較重側一箱', W/2, H - 18);
+    ctx.globalAlpha = 1;
+  }
+} function drawBanner(){
+  if (bannerT <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = clamp(bannerT, 0, 1);
+  ctx.font = 'bold 34px ' + FONT; ctx.textAlign = 'center';
+  ctx.fillStyle = bannerColor;
+  ctx.shadowColor = '#000'; ctx.shadowBlur = 12;
+  ctx.fillText(bannerText, W/2, 200);
+  ctx.restore();
+} function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+  if (shake > 0.3) ctx.translate(rand(-shake, shake) * 0.5, rand(-shake, shake) * 0.5);
+  drawWater();
+  drawWhirls();
+  drawCrates();
+  drawRocks();
+  drawRaft();
+  drawFX();
+  ctx.restore();
+  drawHUD();
+  drawBanner();
+}
+const startBtn = $('startBtn'), againBtn = $('againBtn');
+startBtn.addEventListener('click', startGame);
+againBtn.addEventListener('click', startGame);
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && state !== 'menu') e.preventDefault();
+  if (['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)) e.preventDefault();
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+  if (e.code === 'Space') keys.dump = true;
+  if (e.code === 'Enter' && (state === 'menu' || state === 'ended')) startGame();
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  if (e.code === 'Space') keys.dump = false;
+});
+function bindHold(el, down, up){
+  const on = e => { e.preventDefault(); down(); };
+  const off = e => { e.preventDefault(); up(); };
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off);
+  el.addEventListener('pointercancel', off);
+  el.addEventListener('pointerleave', off);
+}
+bindHold($('tl'), () => keys.left = true, () => keys.left = false);
+bindHold($('tr'), () => keys.right = true, () => keys.right = false);
+bindHold($('td'), () => keys.dump = true, () => keys.dump = false);
+document.addEventListener('contextmenu', e => { if (e.target.closest('#touch')) e.preventDefault(); });
+try { $('nameInput').value = localStorage.getItem('tiltRiverName') || ''; } catch(e){}
+renderBoard('menuBoard');
+let last = performance.now();
+function loop(ts){
+  let dt = (ts - last) / 1000;
+  last = ts;
+  dt = Math.min(dt, 0.033);
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</html>
