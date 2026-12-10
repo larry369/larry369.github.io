@@ -15,12 +15,12 @@
             {{ with $p.Params.tech }}
             <div class="project-tags">{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
             {{ end }}
-            <div class="fc-foot"><a href="{{ $p.RelPermalink }}">查看內容</a><span class="arr">→</span></div>
+            <div class="fc-foot"><a href="{{ $p.RelPermalink }}">{{ i18n "viewContent" }}</a><span class="arr">?</span></div>
         </article>
         {{ end }}
     </div>
     {{ else }}
-    <p class="post-empty">還沒有 skill。</p>
+    <p class="post-empty">{{ i18n "noSkills" }}</p>
     {{ end }}
 </div>
 {{ end }}

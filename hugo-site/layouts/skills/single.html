@@ -17,7 +17,7 @@
         {{ .Content }}
     </div>
     <div class="post-nav">
-        <a href="{{ "/skills/" | relURL }}" class="nav-prev">&larr; 所有 Skills</a>
+        <a href="{{ "skills/" | relLangURL }}" class="nav-prev">&larr; {{ i18n "allSkills" }}</a>
     </div>
 </article>
 {{ end }}

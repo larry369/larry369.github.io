@@ -1,0 +1,50 @@
+[readMore]
+other = "\u95b1\u8b80\u6587\u7ae0"
+[viewProject]
+other = "\u770b\u5c08\u6848"
+[play]
+other = "\u958b\u59cb\u73a9"
+[viewSkill]
+other = "\u67e5\u770b\u6280\u80fd"
+[viewContent]
+other = "\u67e5\u770b\u5167\u5bb9"
+[backToGames]
+other = "\u56de\u904a\u6232\u5217\u8868"
+[allSkills]
+other = "\u6240\u6709 Skills"
+[noGames]
+other = "\u9084\u6c92\u6709\u904a\u6232\u3002"
+[noSkills]
+other = "\u9084\u6c92\u6709 skill\u3002"
+[noPosts]
+other = "\u76ee\u524d\u9084\u6c92\u6709\u6587\u7ae0\uff0c\u53ef\u4ee5\u5230"
+[admin]
+other = "\u5f8c\u53f0"
+[createFirstPost]
+other = "\u65b0\u589e\u7b2c\u4e00\u7bc7\u3002"
+[noSideProjects]
+other = "\u76ee\u524d\u9084\u6c92\u6709\u5c08\u6848\u4f5c\u54c1\uff0c\u53ef\u4ee5\u5230"
+[addOne]
+other = "\u65b0\u589e\u4e00\u500b\u3002"
+[prevPage]
+other = "\u4e0a\u4e00\u9801"
+[nextPage]
+other = "\u4e0b\u4e00\u9801"
+[about]
+other = "\u95dc\u65bc\u6211"
+[home]
+other = "\u9996\u9801"
+[openNewTab]
+other = "\u65b0\u5206\u9801\u958b\u555f"
+[gameNoSrc]
+other = "\u9019\u500b\u904a\u6232\u9084\u6c92\u6709\u8a2d\u5b9a `gameSrc`\u3002"
+[details]
+other = "\u8a73\u7d30\u4ecb\u7d39"
+[allSideProjects]
+other = "\u6240\u6709\u5c08\u6848\u4f5c\u54c1"
+[comments]
+other = "\u7559\u8a00"
+[commentsHint]
+other = "\u4f7f\u7528 GitHub \u5e33\u865f\u767b\u5165\uff0c\u7559\u8a00\u6703\u5b58\u5728\u9019\u500b repo \u7684 Issues\u3002"
+[featured]
+other = "\u7cbe\u9078"

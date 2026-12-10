@@ -537,3 +537,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .game-frame-wrap{border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:#05080b;overflow:hidden;box-shadow:0 20px 50px -30px var(--card-glow)}
 .game-frame{width:100%;height:min(78vh,860px);min-height:640px;border:0;display:block;background:#000}
 @media(max-width:760px){.game-frame{min-height:72vh;height:72vh}}
+
+/* =================== Lang switch =================== */
+.lang-toggle{font-family:var(--font-mono);font-size:.7rem;font-weight:600;text-decoration:none}
+.mobile-lang-link{font-family:var(--font-mono);font-size:.8rem}

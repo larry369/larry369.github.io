@@ -7,8 +7,8 @@
             {{ with .Params.description }}<p class="page-lead">{{ . }}</p>{{ end }}
         </div>
         <div class="game-play-actions">
-            <a class="btn btn-ghost" href="{{ "/games/" | relURL }}">&larr; 回遊戲列表</a>
-            {{ with .Params.gameSrc }}<a class="btn btn-primary" href="{{ . }}" target="_blank" rel="noopener">新分頁開啟</a>{{ end }}
+            <a class="btn btn-ghost" href="{{ "games/" | relLangURL }}">&larr; {{ i18n "backToGames" }}</a>
+            {{ with .Params.gameSrc }}<a class="btn btn-primary" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "openNewTab" }}</a>{{ end }}
         </div>
     </div>
     {{ with .Params.gameSrc }}
@@ -16,7 +16,7 @@
         <iframe class="game-frame" src="{{ . }}" title="{{ $.Title }}" loading="lazy" allowfullscreen></iframe>
     </div>
     {{ else }}
-    <p class="post-empty">這個遊戲還沒有設定 `gameSrc`。</p>
+    <p class="post-empty">{{ i18n "gameNoSrc" }}</p>
     {{ end }}
 </div>
 {{ end }}

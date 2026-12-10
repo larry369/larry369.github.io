@@ -4,8 +4,7 @@
     <header class="post-header">
         <div class="post-meta">
             <time>{{ .Date.Format "2006/01/02" }}</time>
-            <span class="post-category">Side Project</span>
-            {{ if .Params.featured }}<span class="post-category">精選</span>{{ end }}
+            <span class="post-category">{{ i18n "featured" }}</span>
         </div>
         <h1 class="post-title">{{ .Title }}</h1>
         {{ with .Params.description }}<p class="post-description">{{ . }}</p>{{ end }}
@@ -16,7 +15,7 @@
 
     {{ if or .Params.link .Params.repo }}
     <div class="side-links side-links-hero">
-        {{ with .Params.link }}<a class="btn btn-primary" href="{{ . }}" target="_blank" rel="noopener">開啟網站</a>{{ end }}
+        {{ with .Params.link }}<a class="btn btn-primary" href="{{ . }}" target="_blank" rel="noopener">Demo</a>{{ end }}
         {{ with .Params.repo }}<a class="btn btn-ghost" href="{{ . }}" target="_blank" rel="noopener">GitHub</a>{{ end }}
     </div>
     {{ end }}
@@ -28,7 +27,7 @@
     {{ end }}
 
     <div class="post-nav">
-        <a href="{{ "/sideprojects/" | relURL }}" class="nav-prev">&larr; 所有 Side Projects</a>
+        <a href="{{ "sideprojects/" | relLangURL }}" class="nav-prev">&larr; {{ i18n "allSideProjects" }}</a>
         {{ with .NextInSection }}<a href="{{ .RelPermalink }}" class="nav-next">{{ .Title }} &rarr;</a>{{ end }}
     </div>
 

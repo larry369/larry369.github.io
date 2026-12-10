@@ -1,7 +1,7 @@
 {{ with .Site.Params.utterancesRepo }}
 <div class="comments" id="comments">
-    <h3>留言</h3>
-    <p class="comments-hint">使用 GitHub 帳號留言，留言會存放在這個 repo 的 Issues。</p>
+    <h3>{{ i18n "comments" }}</h3>
+    <p class="comments-hint">{{ i18n "commentsHint" }}</p>
     <div id="utterances-container"></div>
 </div>
 <script>

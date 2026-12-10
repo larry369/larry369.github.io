@@ -1,0 +1,50 @@
+[readMore]
+other = "Read"
+[viewProject]
+other = "View project"
+[play]
+other = "Play"
+[viewSkill]
+other = "View skill"
+[viewContent]
+other = "View"
+[backToGames]
+other = "Back to games"
+[allSkills]
+other = "All Skills"
+[noGames]
+other = "No games yet."
+[noSkills]
+other = "No skills yet."
+[noPosts]
+other = "No posts yet. Go to"
+[admin]
+other = "Admin"
+[createFirstPost]
+other = "to create the first one."
+[noSideProjects]
+other = "No projects yet. Go to"
+[addOne]
+other = "to add one."
+[prevPage]
+other = "Prev"
+[nextPage]
+other = "Next"
+[about]
+other = "About"
+[home]
+other = "Home"
+[openNewTab]
+other = "Open in new tab"
+[gameNoSrc]
+other = "This game has no `gameSrc` configured."
+[details]
+other = "Details"
+[allSideProjects]
+other = "All Projects"
+[comments]
+other = "Comments"
+[commentsHint]
+other = "Sign in with GitHub to comment. Comments are stored as Issues in this repo."
+[featured]
+other = "Featured"

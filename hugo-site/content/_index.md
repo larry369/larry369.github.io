@@ -24,8 +24,8 @@ title: "賴彥廷 · Yan-Ting Lai"
             <div class="fc-foot"><span>閱讀文章</span><span class="arr">→</span></div>
         </a>
         <a class="fun-card reveal reveal-d1" href="/sideprojects/">
-            <div class="fc-index">02 / SIDE PROJECTS</div>
-            <h3>Side Projects</h3>
+            <div class="fc-index">02 / PROJECTS</div>
+            <h3>專案作品</h3>
             <p>工作之餘做的小工具、網站、一些實驗。</p>
             <div class="fc-foot"><span>看專案</span><span class="arr">→</span></div>
         </a>

@@ -1,51 +1,100 @@
 baseURL = "https://larry369.github.io/"
-locale = "zh-tw"
-defaultContentLanguage = "zh"
-title = "賴彥廷 | 後端軟體工程師"
+defaultContentLanguage = "zh-tw"
+defaultContentLanguageInSubdir = false
+title = "\u8cf4\u5f65\u5ef7 | \u5f8c\u7aef\u8edf\u9ad4\u5de5\u7a0b\u5e2b"
 
-[params]
-  description = "後端軟體工程師，專注於 ERP、MES 與供應鏈系統開發。"
-  author = "賴彥廷"
-  authorEn = "Larry Lai"
-  dateFormat = "2006/01/02"
-  utterancesRepo = "larry369/larry369.github.io"
-  utterancesTheme = "github-light"
-
-[params.social]
-  github = "https://github.com/larry369"
-  email = "larrylai0306@gmail.com"
-
-[menu]
-  [[menu.main]]
-    identifier = "home"
-    name = "首頁"
-    url = "/"
+[languages]
+  [languages.zh-tw]
+    languageCode = "zh-tw"
+    languageName = "\u4e2d\u6587"
     weight = 1
-  [[menu.main]]
-    identifier = "blog"
-    name = "文章"
-    url = "/blog/"
+    title = "\u8cf4\u5f65\u5ef7 | \u5f8c\u7aef\u8edf\u9ad4\u5de5\u7a0b\u5e2b"
+    [languages.zh-tw.params]
+      description = "\u5f8c\u7aef\u8edf\u9ad4\u5de5\u7a0b\u5e2b\uff0c\u5c08\u6ce8\u65bc ERP\u3001MES \u8207\u4f9b\u61c9\u93c8\u7cfb\u7d71\u958b\u767c\u3002"
+      author = "\u8cf4\u5f65\u5ef7"
+      authorEn = "Larry Lai"
+      dateFormat = "2006/01/02"
+      utterancesRepo = "larry369/larry369.github.io"
+      utterancesTheme = "github-light"
+    [languages.zh-tw.params.social]
+      github = "https://github.com/larry369"
+      email = "larrylai0306@gmail.com"
+    [[languages.zh-tw.menu.main]]
+      identifier = "home"
+      name = "\u9996\u9801"
+      url = "/"
+      weight = 1
+    [[languages.zh-tw.menu.main]]
+      identifier = "blog"
+      name = "\u6587\u7ae0"
+      url = "/blog/"
+      weight = 2
+    [[languages.zh-tw.menu.main]]
+      identifier = "sideprojects"
+      name = "\u5c08\u6848\u4f5c\u54c1"
+      url = "/sideprojects/"
+      weight = 3
+    [[languages.zh-tw.menu.main]]
+      identifier = "games"
+      name = "\u904a\u6232\u5be6\u9a57\u5ba4"
+      url = "/games/"
+      weight = 4
+    [[languages.zh-tw.menu.main]]
+      identifier = "skills"
+      name = "Agent Skills"
+      url = "/skills/"
+      weight = 5
+    [[languages.zh-tw.menu.main]]
+      identifier = "about"
+      name = "\u95dc\u65bc\u6211"
+      url = "/about/"
+      weight = 6
+
+  [languages.en]
+    languageCode = "en"
+    languageName = "EN"
     weight = 2
-  [[menu.main]]
-    identifier = "sideprojects"
-    name = "Side Projects"
-    url = "/sideprojects/"
-    weight = 3
-  [[menu.main]]
-    identifier = "games"
-    name = "遊戲實驗室"
-    url = "/games/"
-    weight = 4
-  [[menu.main]]
-    identifier = "skills"
-    name = "Agent Skills"
-    url = "/skills/"
-    weight = 5
-  [[menu.main]]
-    identifier = "about"
-    name = "關於我"
-    url = "/about/"
-    weight = 6
+    title = "Larry Lai | Backend Software Engineer"
+    [languages.en.params]
+      description = "Backend software engineer focused on ERP, MES, and supply chain systems."
+      author = "Larry Lai"
+      authorEn = "Larry Lai"
+      dateFormat = "Jan 02, 2006"
+      utterancesRepo = "larry369/larry369.github.io"
+      utterancesTheme = "github-light"
+    [languages.en.params.social]
+      github = "https://github.com/larry369"
+      email = "larrylai0306@gmail.com"
+    [[languages.en.menu.main]]
+      identifier = "home"
+      name = "Home"
+      url = "/en/"
+      weight = 1
+    [[languages.en.menu.main]]
+      identifier = "blog"
+      name = "Blog"
+      url = "/en/blog/"
+      weight = 2
+    [[languages.en.menu.main]]
+      identifier = "sideprojects"
+      name = "Projects"
+      url = "/en/sideprojects/"
+      weight = 3
+    [[languages.en.menu.main]]
+      identifier = "games"
+      name = "Games"
+      url = "/en/games/"
+      weight = 4
+    [[languages.en.menu.main]]
+      identifier = "skills"
+      name = "Agent Skills"
+      url = "/en/skills/"
+      weight = 5
+    [[languages.en.menu.main]]
+      identifier = "about"
+      name = "About"
+      url = "/en/about/"
+      weight = 6
 
 [taxonomies]
   category = "categories"

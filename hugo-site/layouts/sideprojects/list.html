@@ -9,7 +9,7 @@
             {{ with .Params.image }}<a class="side-thumb" href="{{ $p.RelPermalink }}"><img src="{{ . }}" alt="{{ $p.Title }}"></a>{{ end }}
             <div class="post-meta">
                 <time>{{ .Date.Format "2006/01/02" }}</time>
-                {{ if .Params.featured }}<span class="post-category">精選</span>{{ end }}
+                {{ if .Params.featured }}<span class="post-category">{{ i18n "featured" }}</span>{{ end }}
             </div>
             <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
             {{ with .Params.impact }}<p class="project-impact">{{ . }}</p>{{ end }}
@@ -18,7 +18,7 @@
             <div class="project-tags">{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
             {{ end }}
             <div class="side-links">
-                <a href="{{ $p.RelPermalink }}" class="read-more">詳細介紹 &rarr;</a>
+                <a href="{{ $p.RelPermalink }}" class="read-more">{{ i18n "details" }} &rarr;</a>
                 {{ with $p.Params.link }}<a href="{{ . }}" target="_blank" rel="noopener">Demo &nearr;</a>{{ end }}
                 {{ with $p.Params.repo }}<a href="{{ . }}" target="_blank" rel="noopener">GitHub &nearr;</a>{{ end }}
             </div>
@@ -26,7 +26,7 @@
         {{ end }}
     </div>
     {{ else }}
-    <p class="post-empty">目前還沒有 Side Project，可以從 <a href="{{ "/admin/" | relURL }}">後台</a> 新增。</p>
+    <p class="post-empty">{{ i18n "noSideProjects" }} <a href="{{ "/admin/" | relURL }}">{{ i18n "admin" }}</a> {{ i18n "addOne" }}</p>
     {{ end }}
 </div>
 {{ end }}
