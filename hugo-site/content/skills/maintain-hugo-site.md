@@ -1,12 +1,15 @@
 ---
-title: "maintain-hugo-site"
+title: maintain-hugo-site
 date: 2026-03-10
-description: "維護這個 Hugo 個人網站：新增文章/Side Project、調整版面樣式、更新選單與部署設定。"
-impact: "讓代理快速掌握站台結構與慣例，減少重複說明。"
-tech: ["Hugo", "OpenCode", "GitHub Pages"]
-scope: "repo"
+description: 維護這個 Hugo 個人網站：新增文章/Side Project、調整版面樣式、更新選單與部署設定。
+impact: 讓代理快速掌握站台結構與慣例，減少重複說明。
+tech:
+  - Hugo
+  - OpenCode
+  - GitHub Pages
+scope: repo
 featured: true
-draft: false
+draft: true
 ---
 
 這個 skill 用於維護 `larrylai2` 這個 Hugo 個人網站專案。
