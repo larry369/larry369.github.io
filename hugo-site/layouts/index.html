@@ -1,0 +1,66 @@
+﻿{{ define "main" }}
+{{ $isEn := eq .Site.Language.Lang "en" }}
+{{ $eyebrow := default "BACKEND ENGINEER — TAIWAN" .Params.eyebrow }}
+{{ $heroTitle := default "YAN-TING LAI" .Params.hero_title }}
+{{ $heroSubtitle := .Params.hero_subtitle }}
+{{ if not $heroSubtitle }}{{ $heroSubtitle = cond $isEn "Backend engineer building reliable MES and ERP systems." "專注於 MES 與 ERP 企業系統的後端工程師。" }}{{ end }}
+{{ $heroButtonLabel := default "ABOUT" .Params.hero_button_label }}
+{{ $heroButtonUrl := default "about/" .Params.hero_button_url }}
+{{ $heroHref := $heroButtonUrl }}
+{{ if not (or (hasPrefix $heroButtonUrl "http") (hasPrefix $heroButtonUrl "mailto:")) }}{{ $heroHref = $heroButtonUrl | relLangURL }}{{ end }}
+{{ $readLabel := default "READ" .Params.feature_read_label }}
+{{ $exploreLabel := default "EXPLORE" .Params.feature_explore_label }}
+{{ $archiveKicker := default "ARCHIVES" .Params.archive_kicker }}
+{{ $archiveTitle := .Params.archive_title }}
+{{ if not $archiveTitle }}{{ $archiveTitle = cond $isEn "Articles and projects." "文章與專案紀錄。" }}{{ end }}
+{{ $archiveButtons := .Params.archive_buttons }}
+{{ if not $archiveButtons }}{{ $archiveButtons = slice (dict "label" "VIEW ALL ARCHIVES" "url" "blog/") (dict "label" "VIEW ALL PROJECTS" "url" "sideprojects/") }}{{ end }}
+{{ $pool := where .Site.RegularPages "Section" "in" (slice "blog" "sideprojects" "games") }}
+{{ $pool = where $pool "Title" "!=" "test" }}
+{{ $blog := first 2 (sort (where $pool "Section" "blog") "Date" "desc") }}
+{{ $projects := first 1 (sort (where $pool "Section" "sideprojects") "Date" "desc") }}
+{{ $games := first 2 (sort (where $pool "Section" "games") "Date" "desc") }}
+{{ $features := first 4 (sort ($blog | union $projects | union $games) "Date" "desc") }}
+<section class="sx-hero" style="--hero-bg:url('{{ "images/hero-bg.png" | relURL }}?v={{ now.Unix }}')">
+    <div class="sx-container sx-hero-inner">
+        <div class="sx-hero-kicker reveal in">{{ $eyebrow }}</div>
+        <h1 class="sx-hero-title reveal in">{{ $heroTitle }}</h1>
+        <p class="sx-hero-desc reveal in">{{ $heroSubtitle }}</p>
+        <div class="sx-actions reveal in">
+            <a class="sx-btn sx-btn-arrow" href="{{ $heroHref }}">{{ $heroButtonLabel }}</a>
+        </div>
+    </div>
+</section>
+
+{{ range $features }}
+{{ $category := upper .Section }}
+{{ if eq $category "SIDEPROJECTS" }}{{ $category = "PROJECTS" }}{{ end }}
+{{ if eq .Section "blog" }}{{ with .Params.categories }}{{ $category = upper (index . 0) }}{{ end }}{{ end }}
+{{ $action := $readLabel }}{{ if ne .Section "blog" }}{{ $action = $exploreLabel }}{{ end }}
+<section class="sx-feature">
+    <div class="sx-container sx-feature-inner">
+        <div class="sx-feature-meta reveal">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+            <span>{{ $category }}</span>
+        </div>
+        <h2 class="sx-feature-title reveal"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        <p class="sx-feature-summary reveal">{{ with .Params.description }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Summary | plainify | truncate 160 }}{{ end }}</p>
+        <a class="sx-btn sx-btn-arrow reveal" href="{{ .RelPermalink }}">{{ $action }}</a>
+    </div>
+</section>
+{{ end }}
+
+<section class="sx-archive">
+    <div class="sx-container sx-archive-inner">
+        <div class="sx-archive-kicker reveal">{{ $archiveKicker }}</div>
+        <h2 class="sx-archive-title reveal">{{ $archiveTitle }}</h2>
+        <div class="sx-actions reveal">
+            {{ range $archiveButtons }}
+            {{ $url := .url | default "" }}
+            {{ $external := or (hasPrefix $url "http") (hasPrefix $url "mailto:") }}
+            <a class="sx-btn sx-btn-arrow" href="{{ if $external }}{{ $url }}{{ else }}{{ $url | relLangURL }}{{ end }}">{{ .label }}</a>
+            {{ end }}
+        </div>
+    </div>
+</section>
+{{ end }}
