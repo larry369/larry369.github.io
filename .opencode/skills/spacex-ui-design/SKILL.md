@@ -46,7 +46,7 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 ### Hero
 - `.sx-hero`：`min-height:100vh`（窄屏 `100svh`）、`display:flex;align-items:center`、黑底 + `url('/images/hero-bg.png')` 右側背景
 - 遮罩：`linear-gradient(90deg,#000 0%,rgba(0,0,0,.94) 34%,rgba(0,0,0,.5) 68%,rgba(0,0,0,.18) 100%)`，左側文字銳利、右側保留火箭剪影
-- 文字層級：`.sx-hero-kicker` = `BACKEND ENGINEER — TAIWAN`、`.sx-hero-title` = `YAN-TING LAI`（`clamp(4rem,11vw,10rem) / 800 / line-height:.9`）、`.sx-hero-desc` 單句、一顆 `ABOUT →` 按鈕
+- 文字層級：`.sx-hero-kicker` 讀 `.Params.eyebrow`、`.sx-hero-title` 讀 `.Params.hero_title`（`clamp(4rem,11vw,10rem) / 800 / line-height:.9`）、`.sx-hero-desc` 讀 `.Params.hero_subtitle`、一顆 `.Params.hero_button_label` 按鈕（`.Params.hero_button_url`）；預設值仍為 `BACKEND ENGINEER — TAIWAN` / `YAN-TING LAI` / `ABOUT →`
 - 不得出現底部 Location / Focus / Status 狀態列
 
 ### 精選區塊
@@ -57,7 +57,7 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 
 ### 底部導流
 - `.sx-archive`：`min-height:75vh`、上方 1px 線；標題 `ARCHIVES` + 一句說明
-- 兩顆膠囊按鈕：`VIEW ALL ARCHIVES →` 連到文章列表、`VIEW ALL PROJECTS →` 連到專案列表
+- 兩顆膠囊按鈕由 `.Params.archive_buttons` 渲染：`VIEW ALL ARCHIVES →` 連到文章列表、`VIEW ALL PROJECTS →` 連到專案列表；眉題與標題讀 `.Params.archive_kicker`、`.Params.archive_title`
 
 ## 4. 膠囊幽靈按鈕
 ```css
@@ -80,8 +80,9 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 
 ## 5. About 與內頁
 - 維持純黑底 `#000000` 與冷白字 `#f0f0fa`，不使用淺色模式
-- About：`.sx-profile-title` 大標題（`ABOUT` / `關於我`），不含 `//` 或 `MISSION`
-- 技術棧與經歷皆使用 `.sx-spec-sheet` + `.sx-spec-row` 的極簡雙欄細線列表：左欄 `.sx-spec-label`（mono / 小字 / 灰色）、右欄 `.sx-spec-value`（大字 / 800 / 冷白，附註用 `<p>` 一般字級）
+- About：`.sx-profile-title` 大標題讀 `.Params.profile_title`（`ABOUT` / `關於我`），`.sx-profile-lead` 讀 `.Params.profile_lead`，不含 `//` 或 `MISSION`
+- 技術棧與經歷皆使用 `.sx-spec-sheet` + `.sx-spec-row` 的極簡雙欄細線列表：以 `range .Params.specs`、`range .Params.experience` 渲染；左欄 `.sx-spec-label`（mono / 小字 / 灰色，讀 `label`）、右欄 `.sx-spec-value`（大字 / 800 / 冷白，讀 `value`，`description` 用 `<p>` 一般字級）
+- 聯絡區 `.sx-comms-copy` 與按鈕分別讀 `.Params.contact_copy`、`.Params.contact_buttons`（label / url / external）；章節眉題與標題讀 `stack_*`、`experience_*`、`contact_*` 欄位
 - 列表頁、文章頁、遊戲頁移除 `//` 前綴與「發射紀錄 / 任務」文案；按鈕、標籤、箭頭一律使用 `→`
 - Footer 只保留版權、Hugo 與外部連結
 
@@ -91,16 +92,21 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 - 尊重 `prefers-reduced-motion`
 
 ## 7. 開發防呆與紅線
-1. 不可修改 `hugo-site/content/` 內的 Markdown 內容與 `/admin/` (Sveltia CMS) 設定
+1. 首頁與關於我的可變文字、規格表、經歷與按鈕一律放在 frontmatter，透過 `/admin/` 的 `pages` 集合或對應 Markdown 檔修改；不要在 template 寫死
 2. 只維持純淨深色模式，不新增淺色/深色切換
-3. 沿用 Hugo 現有模板結構與欄位（`.Title`、`.Params`、`.Content`、menus、i18n）
+3. 沿用 Hugo 現有模板結構與欄位（`.Title`、`.Params`、`.Content`、menus、i18n）；Sveltia 設定見 `hugo-site/static/admin/config.yml`
 4. 改版後需通過 `hugo --source hugo-site --destination ../public --minify`
 
 ## 8. 檔案地圖
 ### 版面
-- `hugo-site/layouts/index.html`：Hero + 單欄滿版精選區塊 + 底部導流
+- `hugo-site/layouts/index.html`：Hero + 單欄滿版精選區塊 + 底部導流（文字讀首頁 frontmatter）
 - `hugo-site/layouts/_default/baseof.html`：全站骨架與字體載入
-- `hugo-site/layouts/_default/profile.html`：About 雙欄細線列表
+- `hugo-site/layouts/_default/profile.html`：About 雙欄細線列表（specs / experience / contact 由 frontmatter 渲染）
+
+### 內容與 CMS
+- `hugo-site/content/_index.md`、`hugo-site/content/about.md`：首頁與關於我的可變文字、specs、experience、按鈕資料來源
+- `hugo-site/content/_index.en.md`、`hugo-site/content/about.en.md`：英文版鏡像 frontmatter（不納入 CMS `pages` 集合）
+- `hugo-site/static/admin/config.yml`：Sveltia CMS `pages` files 集合定義
 - `hugo-site/layouts/_default/list.html`、`single.html`：文章列表與內頁
 - `hugo-site/layouts/sideprojects/`、`games/`、`skills/`：分類列表與內頁
 - `hugo-site/layouts/partials/header.html`、`footer.html`、`comments.html`
@@ -117,4 +123,4 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 - 列表/內頁：`.sx-page-head`, `.sx-page-title`, `.sx-list`, `.sx-list-row`, `.sx-card-grid`, `.sx-card`, `.sx-article`, `.sx-article-title`, `.sx-prose`, `.sx-post-nav`
 - About：`.sx-profile-shell`, `.sx-profile-hero`, `.sx-profile-title`, `.sx-spec-sheet`, `.sx-spec-row`, `.sx-spec-label`, `.sx-spec-value`, `.sx-comms`
 
-（本檔已依一屏一區塊改版同步更新）
+（本檔已依一屏一區塊改版與 Sveltia 單頁資料結構同步更新）

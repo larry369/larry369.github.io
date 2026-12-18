@@ -175,3 +175,139 @@ collections:
       - label: 內容
         name: body
         widget: markdown
+  - name: pages
+    label: "頁面設定 (Pages)"
+    files:
+      - name: home
+        label: "首頁 (Home)"
+        file: hugo-site/content/_index.md
+        fields:
+          - label: 頁面標題
+            name: title
+            widget: string
+          - label: Hero 眉題
+            name: eyebrow
+            widget: string
+          - label: Hero 標題
+            name: hero_title
+            widget: string
+          - label: Hero 簡介
+            name: hero_subtitle
+            widget: text
+          - label: 主按鈕文字
+            name: hero_button_label
+            widget: string
+          - label: 主按鈕連結
+            name: hero_button_url
+            widget: string
+            hint: "站內路徑請填 about/；外部或 mailto 連結請填完整 URL"
+          - label: 精選文章按鈕文字
+            name: feature_read_label
+            widget: string
+          - label: 精選專案按鈕文字
+            name: feature_explore_label
+            widget: string
+          - label: 底部導流眉題
+            name: archive_kicker
+            widget: string
+          - label: 底部導流標題
+            name: archive_title
+            widget: string
+          - label: 底部導流按鈕
+            name: archive_buttons
+            label_singular: "按鈕"
+            widget: list
+            hint: "可新增、排序、刪除按鈕"
+            fields:
+              - label: 文字
+                name: label
+                widget: string
+              - label: 連結
+                name: url
+                widget: string
+                hint: "站內路徑請填 blog/；外部或 mailto 連結請填完整 URL"
+      - name: about
+        label: "關於我 (About)"
+        file: hugo-site/content/about.md
+        fields:
+          - label: 頁面標題
+            name: title
+            widget: string
+          - label: 版面
+            name: layout
+            widget: hidden
+            default: profile
+          - label: 個人眉題
+            name: profile_kicker
+            widget: string
+          - label: 大標題
+            name: profile_title
+            widget: string
+          - label: 個人簡介
+            name: profile_lead
+            widget: text
+          - label: 技術棧眉題
+            name: stack_eyebrow
+            widget: string
+          - label: 技術能力標題
+            name: stack_title
+            widget: string
+          - label: 技術規格表
+            name: specs
+            label_singular: "一列規格"
+            widget: list
+            hint: "可新增、排序、刪除；每列包含左側標籤與右側內容"
+            fields:
+              - label: 左側標籤
+                name: label
+                widget: string
+              - label: 右側內容
+                name: value
+                widget: string
+          - label: 經歷眉題
+            name: experience_eyebrow
+            widget: string
+          - label: 工作經歷標題
+            name: experience_title
+            widget: string
+          - label: 經歷列表
+            name: experience
+            label_singular: "一筆經歷"
+            widget: list
+            hint: "可新增、排序、刪除；說明欄可留空"
+            fields:
+              - label: 左側標籤
+                name: label
+                widget: string
+              - label: 標題
+                name: value
+                widget: string
+              - label: 說明
+                name: description
+                widget: text
+                required: false
+          - label: 聯絡眉題
+            name: contact_eyebrow
+            widget: string
+          - label: 聯絡標題
+            name: contact_title
+            widget: string
+          - label: 聯絡說明
+            name: contact_copy
+            widget: text
+          - label: 聯絡按鈕
+            name: contact_buttons
+            label_singular: "按鈕"
+            widget: list
+            hint: "可新增、排序、刪除按鈕"
+            fields:
+              - label: 文字
+                name: label
+                widget: string
+              - label: 連結
+                name: url
+                widget: string
+              - label: 另開新分頁
+                name: external
+                widget: boolean
+                default: false

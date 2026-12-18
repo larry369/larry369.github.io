@@ -2,78 +2,53 @@
 {{ $isEn := eq .Site.Language.Lang "en" }}
 <div class="sx-container sx-profile-shell">
   <section class="sx-profile-hero reveal in">
-    <div class="sx-kicker">BACKEND ENGINEER — TAIWAN</div>
-    <h1 class="sx-profile-title">{{ if $isEn }}ABOUT{{ else }}關於我{{ end }}</h1>
-    <p class="sx-profile-lead">{{ if $isEn }}Building stable, maintainable enterprise systems with pragmatic architecture, clean interfaces, and automation-first delivery.{{ else }}專注打造穩定、可維護的企業系統，以務實架構、清晰介面與自動化流程，將複雜需求轉化為可靠交付。{{ end }}</p>
+    <div class="sx-kicker">{{ default "BACKEND ENGINEER — TAIWAN" .Params.profile_kicker }}</div>
+    <h1 class="sx-profile-title">{{ default (cond $isEn "ABOUT" "關於我") .Params.profile_title }}</h1>
+    <p class="sx-profile-lead">{{ default (cond $isEn "Building stable, maintainable enterprise systems with pragmatic architecture, clean interfaces, and automation-first delivery." "專注打造穩定、可維護的企業系統，以務實架構、清晰介面與自動化流程，將複雜需求轉化為可靠交付。") .Params.profile_lead }}</p>
   </section>
 
   <section class="sx-section sx-profile-section reveal">
     <div class="sx-section-head">
-      <div class="sx-eyebrow">{{ if $isEn }}TECHNICAL STACK{{ else }}技術棧{{ end }}</div>
-      <h2 class="sx-section-title">{{ if $isEn }}STACK{{ else }}技術能力{{ end }}</h2>
+      <div class="sx-eyebrow">{{ default (cond $isEn "TECHNICAL STACK" "技術棧") .Params.stack_eyebrow }}</div>
+      <h2 class="sx-section-title">{{ default (cond $isEn "STACK" "技術能力") .Params.stack_title }}</h2>
     </div>
     <div class="sx-spec-sheet">
+      {{ range .Params.specs }}
       <div class="sx-spec-row">
-        <div class="sx-spec-label">ROLE</div>
-        <div class="sx-spec-value">{{ if $isEn }}Backend Software Engineer{{ else }}後端軟體工程師{{ end }}</div>
+        <div class="sx-spec-label">{{ .label }}</div>
+        <div class="sx-spec-value">{{ .value }}</div>
       </div>
-      <div class="sx-spec-row">
-        <div class="sx-spec-label">LOCATION</div>
-        <div class="sx-spec-value">TAIWAN</div>
-      </div>
-      <div class="sx-spec-row">
-        <div class="sx-spec-label">{{ if $isEn }}DOMAIN{{ else }}領域{{ end }}</div>
-        <div class="sx-spec-value">MES / ERP ENTERPRISE SYSTEMS</div>
-      </div>
-      <div class="sx-spec-row">
-        <div class="sx-spec-label">BACKEND</div>
-        <div class="sx-spec-value">GO / RUST / SQL / API ARCHITECTURE</div>
-      </div>
-      <div class="sx-spec-row">
-        <div class="sx-spec-label">DESKTOP / TOOLS</div>
-        <div class="sx-spec-value">TAURI V2 / CLI AUTOMATION</div>
-      </div>
-      <div class="sx-spec-row">
-        <div class="sx-spec-label">AI WORKFLOW</div>
-        <div class="sx-spec-value">AGENTIC CODING (AGENTS.MD &amp; SKILLS)</div>
-      </div>
+      {{ end }}
     </div>
   </section>
 
   <section class="sx-section sx-profile-section reveal">
     <div class="sx-section-head">
-      <div class="sx-eyebrow">{{ if $isEn }}EXPERIENCE{{ else }}經歷{{ end }}</div>
-      <h2 class="sx-section-title">{{ if $isEn }}EXPERIENCE{{ else }}工作經歷{{ end }}</h2>
+      <div class="sx-eyebrow">{{ default (cond $isEn "EXPERIENCE" "經歷") .Params.experience_eyebrow }}</div>
+      <h2 class="sx-section-title">{{ default (cond $isEn "EXPERIENCE" "工作經歷") .Params.experience_title }}</h2>
     </div>
     <div class="sx-spec-sheet">
+      {{ range .Params.experience }}
       <div class="sx-spec-row">
-        <div class="sx-spec-label">CURRENT</div>
-        <div class="sx-spec-value">{{ if $isEn }}Backend Engineer{{ else }}後端工程師 · 企業系統{{ end }}<p>{{ if $isEn }}Designing and maintaining MES / ERP systems with focus on reliability, data integrity, and operational efficiency.{{ else }}負責 MES / ERP 企業系統的設計、開發與維運，聚焦可靠性、資料一致性與營運效率。{{ end }}</p></div>
+        <div class="sx-spec-label">{{ .label }}</div>
+        <div class="sx-spec-value">{{ .value }}{{ with .description }}<p>{{ . }}</p>{{ end }}</div>
       </div>
-      <div class="sx-spec-row">
-        <div class="sx-spec-label">INTEGRATION</div>
-        <div class="sx-spec-value">{{ if $isEn }}GSCM Integration{{ else }}GSCM 供應鏈整合{{ end }}<p>{{ if $isEn }}Migrated legacy ESB integrations to Spring Boot services, enabling cross-site B2B, order, and shipping data flow.{{ else }}將既有 ESB 串接遷移至 Spring Boot 服務，打通跨廠區 B2B、訂單與出貨資料流。{{ end }}</p></div>
-      </div>
-      <div class="sx-spec-row">
-        <div class="sx-spec-label">MANUFACTURING</div>
-        <div class="sx-spec-value">{{ if $isEn }}MES Execution{{ else }}MES 製造執行{{ end }}<p>{{ if $isEn }}Built core process flows, reporting, and RFID production tracking APIs for shop-floor visibility.{{ else }}建置核心製程流程、報表與 RFID 生產追蹤 API，強化現場可視性與追溯能力。{{ end }}</p></div>
-      </div>
-      <div class="sx-spec-row">
-        <div class="sx-spec-label">ERP</div>
-        <div class="sx-spec-value">{{ if $isEn }}Module Delivery{{ else }}ERP 模組交付{{ end }}<p>{{ if $isEn }}Delivered procurement, inventory, BOM, and work-order modules supporting daily enterprise operations.{{ else }}交付採購、庫存、BOM 與工單等模組，支撐企業日常營運流程。{{ end }}</p></div>
-      </div>
+      {{ end }}
     </div>
   </section>
 
   <section class="sx-section sx-profile-section sx-comms reveal">
     <div class="sx-section-head">
-      <div class="sx-eyebrow">{{ if $isEn }}CONTACT{{ else }}聯絡{{ end }}</div>
-      <h2 class="sx-section-title">{{ if $isEn }}CONTACT{{ else }}聯絡方式{{ end }}</h2>
+      <div class="sx-eyebrow">{{ default (cond $isEn "CONTACT" "聯絡") .Params.contact_eyebrow }}</div>
+      <h2 class="sx-section-title">{{ default (cond $isEn "CONTACT" "聯絡方式") .Params.contact_title }}</h2>
     </div>
-    <p class="sx-comms-copy">{{ if $isEn }}For collaboration, technical exchange, or project inquiries, reach out through the channels below.{{ else }}如需合作、技術交流或專案洽詢，歡迎透過以下管道聯繫。{{ end }}</p>
+    <p class="sx-comms-copy">{{ default (cond $isEn "For collaboration, technical exchange, or project inquiries, reach out through the channels below." "如需合作、技術交流或專案洽詢，歡迎透過以下管道聯繫。") .Params.contact_copy }}</p>
     <div class="sx-actions">
-      {{ with .Site.Params.social.github }}<a class="sx-btn sx-btn-ghost sx-btn-arrow" href="{{ . }}" target="_blank" rel="noopener">GITHUB</a>{{ end }}
-      {{ with .Site.Params.social.email }}<a class="sx-btn sx-btn-ghost sx-btn-arrow" href="mailto:{{ . }}">EMAIL</a>{{ end }}
+      {{ range .Params.contact_buttons }}
+      {{ $url := .url | default "" }}
+      {{ $newTab := or .external (hasPrefix $url "http") }}
+      <a class="sx-btn sx-btn-ghost sx-btn-arrow" href="{{ $url }}"{{ if $newTab }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a>
+      {{ end }}
     </div>
   </section>
 </div>
