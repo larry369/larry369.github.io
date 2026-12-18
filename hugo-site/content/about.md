@@ -1,47 +1,47 @@
 ---
-title: "關於我"
-layout: "profile"
-profile_kicker: "BACKEND ENGINEER — TAIWAN"
-profile_title: "關於我"
-profile_lead: "專注打造穩定、可維護的企業系統，以務實架構、清晰介面與自動化流程，將複雜需求轉化為可靠交付。"
-stack_eyebrow: "技術棧"
-stack_title: "技術能力"
+title: 關於我
+layout: profile
+profile_kicker: SOFTWARE ENGINEER — TAIWAN
+profile_title: 關於我
+profile_lead: 永遠不敢說自己「精通」的全端軟體工程師
+stack_eyebrow: 技術棧
+stack_title: 技術能力
 specs:
-  - label: "ROLE"
-    value: "後端軟體工程師"
-  - label: "LOCATION"
-    value: "TAIWAN"
-  - label: "DOMAIN"
-    value: "MES / ERP ENTERPRISE SYSTEMS"
-  - label: "BACKEND"
-    value: "GO / RUST / SQL / API ARCHITECTURE"
-  - label: "DESKTOP / TOOLS"
-    value: "TAURI V2 / CLI AUTOMATION"
-  - label: "AI WORKFLOW"
-    value: "AGENTIC CODING (AGENTS.MD & SKILLS)"
-experience_eyebrow: "經歷"
-experience_title: "工作經歷"
+  - label: ROLE
+    value: 全端軟體工程師
+  - label: LOCATION
+    value: TAIWAN
+  - label: DOMAIN
+    value: MES / ERP / B2B / SRM...
+  - label: BACKEND
+    value: GO / RUST / SQL / API ARCHITECTURE
+  - label: DESKTOP / TOOLS
+    value: TAURI V2 / CLI AUTOMATION
+  - label: AI WORKFLOW
+    value: AGENTIC CODING (AGENTS.MD & SKILLS)
+experience_eyebrow: 經歷
+experience_title: 工作經歷
 experience:
-  - label: "CURRENT"
-    value: "後端工程師 · 企業系統"
-    description: "負責 MES / ERP 企業系統的設計、開發與維運，聚焦可靠性、資料一致性與營運效率。"
-  - label: "INTEGRATION"
-    value: "GSCM 供應鏈整合"
-    description: "將既有 ESB 串接遷移至 Spring Boot 服務，打通跨廠區 B2B、訂單與出貨資料流。"
-  - label: "MANUFACTURING"
-    value: "MES 製造執行"
-    description: "建置核心製程流程、報表與 RFID 生產追蹤 API，強化現場可視性與追溯能力。"
-  - label: "ERP"
-    value: "ERP 模組交付"
-    description: "交付採購、庫存、BOM 與工單等模組，支撐企業日常營運流程。"
-contact_eyebrow: "聯絡"
-contact_title: "聯絡方式"
-contact_copy: "如需合作、技術交流或專案洽詢，歡迎透過以下管道聯繫。"
+  - label: CURRENT
+    value: 後端工程師 · 企業系統
+    description: 負責 MES / ERP 企業系統的設計、開發與維運，聚焦可靠性、資料一致性與營運效率。
+  - label: INTEGRATION
+    value: GSCM 供應鏈整合
+    description: 將既有 ESB 串接遷移至 Spring Boot 服務，打通跨廠區 B2B、訂單與出貨資料流。
+  - label: MANUFACTURING
+    value: MES 製造執行
+    description: 建置核心製程流程、報表與 RFID 生產追蹤 API，強化現場可視性與追溯能力。
+  - label: ERP
+    value: ERP 模組交付
+    description: 交付採購、庫存、BOM 與工單等模組，支撐企業日常營運流程。
+contact_eyebrow: 聯絡
+contact_title: 聯絡方式
+contact_copy: 如需合作、技術交流或專案洽詢，歡迎透過以下管道聯繫。
 contact_buttons:
-  - label: "GITHUB"
-    url: "https://github.com/larry369"
+  - label: GITHUB
+    url: https://github.com/larry369
     external: true
-  - label: "EMAIL"
-    url: "mailto:larrylai0306@gmail.com"
+  - label: EMAIL
+    url: mailto:larrylai0306@gmail.com
     external: false
 ---
