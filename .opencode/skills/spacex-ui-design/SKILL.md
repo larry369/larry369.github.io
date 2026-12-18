@@ -44,8 +44,8 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 
 ## 3. 首頁元件規格
 ### Hero
-- `.sx-hero`：`min-height:100vh`（窄屏 `100svh`）、`display:flex;align-items:center`、黑底 + `url('/images/hero-bg.png')` 右側背景
-- 遮罩：`linear-gradient(90deg,#000 0%,rgba(0,0,0,.94) 34%,rgba(0,0,0,.5) 68%,rgba(0,0,0,.18) 100%)`，左側文字銳利、右側保留火箭剪影
+- `.sx-hero`：`min-height:100vh`（窄屏 `100svh`）、`display:flex;align-items:center`、黑底 + 右側火箭背景圖
+- 背景圖路徑不可寫死 `/images/...`（會在 GitHub Pages 專案站壞掉）；由 `layouts/index.html` 以 inline style 注入 `--hero-bg: url('{{ "images/hero-bg.png" | relURL }}?v={{ now.Unix }}')`，CSS 以 `var(--hero-bg, none)` 消費，並保留漸層遮罩
 - 文字層級：`.sx-hero-kicker` 讀 `.Params.eyebrow`、`.sx-hero-title` 讀 `.Params.hero_title`（`clamp(4rem,11vw,10rem) / 800 / line-height:.9`）、`.sx-hero-desc` 讀 `.Params.hero_subtitle`、一顆 `.Params.hero_button_label` 按鈕（`.Params.hero_button_url`）；預設值仍為 `BACKEND ENGINEER — TAIWAN` / `YAN-TING LAI` / `ABOUT →`
 - 不得出現底部 Location / Focus / Status 狀態列
 
@@ -95,7 +95,14 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 1. 首頁與關於我的可變文字、規格表、經歷與按鈕一律放在 frontmatter，透過 `/admin/` 的 `pages` 集合或對應 Markdown 檔修改；不要在 template 寫死
 2. 只維持純淨深色模式，不新增淺色/深色切換
 3. 沿用 Hugo 現有模板結構與欄位（`.Title`、`.Params`、`.Content`、menus、i18n）；Sveltia 設定見 `hugo-site/static/admin/config.yml`
-4. 改版後需通過 `hugo --source hugo-site --destination ../public --minify`
+4. 改版後需通過 `hugo --source hugo-site --minify`
+
+## 8. 線上路徑與破快取規範（GitHub Pages）
+- `hugo-site/hugo.toml` 的 `baseURL` 必須是實際站點網址（本 repo：`https://larry369.github.io/`）。若設成不存在的網域（如 `https://github.io`）會導致 sitemap/canonical/絕對連結錯誤；若部署在子路徑（project pages）則應為 `https://<user>.github.io/<repo>/`。
+- 模板內所有站內靜態資源一律用 Hugo 管線產 URL：`{{ "css/style.css" | relURL }}`、`{{ "js/main.js" | relURL }}`，圖片同理；禁止寫死 `/css/...`、`/images/...` 這類根路徑。
+- CSS/JS/首屏背景圖連結一律加版本參數破快取：`?v={{ now.Unix }}`（見 `baseof.html` 與 `index.html` 的 `--hero-bg`）。
+- CSS 內不要硬編碼站內圖片 URL；改由模板注入 CSS 變數（例：`--hero-bg`）再於 CSS 用 `var()`。
+- `.github/workflows/deploy.yml` 建置命令固定為 `hugo --source hugo-site --destination ../public --minify -F`，並上傳 `./public`；不要改輸出目錄或遺漏 `--source hugo-site`。
 
 ## 8. 檔案地圖
 ### 版面
