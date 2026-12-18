@@ -20,6 +20,7 @@ draft: false
 在日常開發中，我們經常面臨一個兩難：`package.json` 的 `scripts` 雖然可以放指令，但實務上大家往往懶得維護，指令一多不僅難讀、不能寫註解，還容易把個人私房指令污染到團隊的專案設定檔裡。
 
 但本地開發時，我們每天還是需要反覆執行啟動服務、切換目錄、打包測試等指令。每次都要按 `Ctrl + R` 苦翻終端機歷史紀錄，或是頻繁 `cd` 切換資料夾，實在太沒效率了。為了解決這個每天都會遇到的困擾，我開發了 **Command Pocket**——一個直接整合在 VS Code 檔案總管（Explorer）側邊欄的階層式指令口袋。
+[![Command Pocket Demo](/images/uploads/demo.png)](https://raw.githubusercontent.com/larry369/assets/main/extensions/command-pocket/readme/demo.gif)
 
 核心功能與特色
 
