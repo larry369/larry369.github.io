@@ -5,8 +5,8 @@ title = "\u8cf4\u5f65\u5ef7 | \u5f8c\u7aef\u8edf\u9ad4\u5de5\u7a0b\u5e2b"
 
 [languages]
   [languages.zh-tw]
-    languageCode = "zh-tw"
-    languageName = "\u4e2d\u6587"
+    locale = "zh-tw"
+    label = "中文"
     weight = 1
     title = "\u8cf4\u5f65\u5ef7 | \u5f8c\u7aef\u8edf\u9ad4\u5de5\u7a0b\u5e2b"
     [languages.zh-tw.params]
@@ -51,8 +51,8 @@ title = "\u8cf4\u5f65\u5ef7 | \u5f8c\u7aef\u8edf\u9ad4\u5de5\u7a0b\u5e2b"
       weight = 6
 
   [languages.en]
-    languageCode = "en"
-    languageName = "EN"
+    locale = "en"
+    label = "EN"
     weight = 2
     title = "Larry Lai | Backend Software Engineer"
     [languages.en.params]

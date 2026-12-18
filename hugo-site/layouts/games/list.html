@@ -1,22 +1,23 @@
-{{ define "main" }}
-<div class="games-page">
-    <div class="section-kicker">Playground</div>
-    <h1 class="section-title">{{ .Title }}</h1>
-    {{ .Content }}
+﻿{{ define "main" }}
+<div class="sx-container">
+    <header class="sx-page-head reveal in">
+        <div class="sx-kicker">GAMES</div>
+        <h1 class="sx-page-title">{{ .Title }}</h1>
+        <div class="sx-prose sx-page-desc">{{ .Content }}</div>
+    </header>
     {{ if .Pages }}
-    <div class="featured-grid games-grid">
+    <div class="sx-card-grid">
         {{ range .Pages.ByDate.Reverse }}
-        {{ $p := . }}
-        <a class="fun-card game-card" href="{{ $p.RelPermalink }}">
-            <div class="fc-index">{{ with $p.Params.label }}{{ . }}{{ else }}GAME{{ end }}</div>
-            <h3>{{ $p.Title }}</h3>
-            <p>{{ with $p.Params.description }}{{ . }}{{ else }}{{ $p.Summary | plainify | truncate 120 }}{{ end }}</p>
-            <div class="fc-foot"><span>{{ i18n "play" }}</span><span class="arr">?</span></div>
+        <a class="sx-card reveal" href="{{ .RelPermalink }}">
+            <div class="sx-card-index">{{ with .Params.label }}{{ upper . }}{{ else }}GAME{{ end }} / {{ .Date.Format "2006.01.02" }}</div>
+            <h3>{{ .Title }}</h3>
+            <p>{{ with .Params.description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 120 }}{{ end }}</p>
+            <div class="sx-card-foot"><span class="sx-link">EXPLORE <span class="arr">→</span></span></div>
         </a>
         {{ end }}
     </div>
     {{ else }}
-    <p class="post-empty">{{ i18n "noGames" }}</p>
+    <p class="sx-empty">{{ i18n "noGames" }}</p>
     {{ end }}
 </div>
 {{ end }}

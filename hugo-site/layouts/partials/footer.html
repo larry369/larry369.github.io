@@ -1,8 +1,11 @@
-<footer class="footer">
-    <div class="footer-inner">
-        <p><span class="fbrand">{{ .Site.Params.author }}</span> &copy; {{ now.Year }} ? Built with Hugo</p>
-        <div class="footer-links">
-            {{ with .Site.Params.social.github }}<a href="{{ . }}" target="_blank">GitHub</a>{{ end }}
+﻿<footer class="sx-footer">
+    <div class="sx-footer-inner">
+        <div>
+            <div class="sx-footer-brand">{{ .Site.Params.author | upper }}</div>
+            <div class="sx-footer-meta">© {{ now.Year }} · BUILT WITH HUGO</div>
+        </div>
+        <div class="sx-footer-links">
+            {{ with .Site.Params.social.github }}<a href="{{ . }}" target="_blank" rel="noopener">GitHub</a>{{ end }}
             {{ with .Site.Params.social.email }}<a href="mailto:{{ . }}">Email</a>{{ end }}
             <a href="{{ "about/" | relLangURL }}">{{ i18n "about" }}</a>
         </div>

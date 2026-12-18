@@ -1,23 +1,13 @@
-{{ define "main" }}
-<article class="post skill-post">
-    <header class="post-header">
-        <div class="post-meta">
-            <span class="post-category">Agent Skill</span>
-            {{ with .Params.scope }}<span class="tag">{{ . }}</span>{{ end }}
-            <time>{{ .Date.Format "2006/01/02" }}</time>
-        </div>
-        <h1 class="post-title">{{ .Title }}</h1>
-        {{ with .Params.description }}<p class="post-description">{{ . }}</p>{{ end }}
-        {{ with .Params.impact }}<p class="side-impact">{{ . }}</p>{{ end }}
-        {{ with .Params.tech }}
-        <div class="project-tags">{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
-        {{ end }}
+﻿{{ define "main" }}
+<article class="sx-container sx-article">
+    <header class="sx-article-header reveal in">
+        <div class="sx-article-meta"><span>AGENT SKILL</span>{{ with .Params.scope }}<span>{{ upper . }}</span>{{ end }}<time>{{ .Date.Format "2006/01/02" }}</time></div>
+        <h1 class="sx-article-title">{{ .Title }}</h1>
+        {{ with .Params.description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
+        {{ with .Params.impact }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
+        {{ with .Params.tech }}<div class="sx-tag-row">{{ range . }}<span class="sx-tag">{{ . }}</span>{{ end }}</div>{{ end }}
     </header>
-    <div class="post-content">
-        {{ .Content }}
-    </div>
-    <div class="post-nav">
-        <a href="{{ "skills/" | relLangURL }}" class="nav-prev">&larr; {{ i18n "allSkills" }}</a>
-    </div>
+    <div class="sx-prose reveal">{{ .Content }}</div>
+    <div class="sx-post-nav"><a href="{{ "skills/" | relLangURL }}">&laquo; {{ i18n "allSkills" }}</a></div>
 </article>
 {{ end }}

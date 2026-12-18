@@ -1,28 +1,35 @@
-{{ define "main" }}
-<div class="post-list">
+﻿{{ define "main" }}
+<div class="sx-container">
+    <header class="sx-page-head reveal in">
+        <div class="sx-kicker">{{ upper .Section }}</div>
+        <h1 class="sx-page-title">{{ .Title }}</h1>
+        {{ with .Description }}<p class="sx-page-desc">{{ . }}</p>{{ end }}
+    </header>
     {{ .Content }}
-    {{ with .Paginator.Pages }}
-        {{ range . }}
-    <article class="post-card">
-        <div class="post-meta">
-            <time>{{ .Date.Format "2006/01/02" }}</time>
-            {{ with .Params.categories }}<span class="post-category">{{ index . 0 }}</span>{{ end }}
-        </div>
-        <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-        <p class="post-excerpt">{{ .Summary | plainify | truncate 160 }}</p>
-        <a href="{{ .RelPermalink }}" class="read-more">{{ i18n "readMore" }} &rarr;</a>
-    </article>
-        {{ end }}
+    <div class="sx-list">
+    {{ range .Paginator.Pages }}
+        <article class="sx-list-row reveal">
+            <div class="sx-list-meta">
+                <time>{{ .Date.Format "2006.01.02" }}</time>
+                {{ with .Params.categories }}<span class="sx-list-cat">{{ upper (index . 0) }}</span>{{ end }}
+            </div>
+            <div class="sx-list-body">
+                <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+                <p>{{ .Summary | plainify | truncate 160 }}</p>
+            </div>
+            <a class="sx-list-action" href="{{ .RelPermalink }}">READ <span class="arr">→</span></a>
+        </article>
     {{ else }}
-    <p class="post-empty">{{ i18n "noPosts" }} <a href="{{ "/admin/" | relURL }}">{{ i18n "admin" }}</a> {{ i18n "createFirstPost" }}</p>
+        <p class="sx-empty">{{ i18n "noPosts" }} <a href="{{ "/admin/" | relURL }}">{{ i18n "admin" }}</a> {{ i18n "createFirstPost" }}</p>
+    {{ end }}
+    </div>
+
+    {{ if gt .Paginator.TotalPages 1 }}
+    <nav class="sx-pagination">
+        {{ if .Paginator.HasPrev }}<a href="{{ .Paginator.Prev.URL }}">&laquo; {{ i18n "prevPage" }}</a>{{ else }}<span>&laquo; {{ i18n "prevPage" }}</span>{{ end }}
+        <span>{{ .Paginator.PageNumber }} / {{ .Paginator.TotalPages }}</span>
+        {{ if .Paginator.HasNext }}<a href="{{ .Paginator.Next.URL }}">{{ i18n "nextPage" }} &raquo;</a>{{ else }}<span>{{ i18n "nextPage" }} &raquo;</span>{{ end }}
+    </nav>
     {{ end }}
 </div>
-
-{{ if gt .Paginator.TotalPages 1 }}
-<div class="pagination">
-    {{ if .Paginator.HasPrev }}<a href="{{ .Paginator.Prev.URL }}" class="page-link">&laquo; {{ i18n "prevPage" }}</a>{{ end }}
-    <span class="page-current">{{ .Paginator.PageNumber }} / {{ .Paginator.TotalPages }}</span>
-    {{ if .Paginator.HasNext }}<a href="{{ .Paginator.Next.URL }}" class="page-link">{{ i18n "nextPage" }} &raquo;</a>{{ end }}
-</div>
-{{ end }}
 {{ end }}

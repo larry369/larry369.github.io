@@ -1,22 +1,18 @@
-{{ define "main" }}
-<div class="game-play-page">
-    <div class="section-kicker">Playground</div>
-    <div class="game-play-head">
-        <div>
-            <h1 class="section-title">{{ .Title }}</h1>
-            {{ with .Params.description }}<p class="page-lead">{{ . }}</p>{{ end }}
+﻿{{ define "main" }}
+<div class="sx-container sx-article">
+    <header class="sx-article-header reveal in">
+        <div class="sx-article-meta"><span>GAME</span></div>
+        <h1 class="sx-article-title">{{ .Title }}</h1>
+        {{ with .Params.description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
+        <div class="sx-game-actions">
+            <a class="sx-btn sx-btn-ghost" href="{{ "games/" | relLangURL }}">&laquo; {{ i18n "backToGames" }}</a>
+            {{ with .Params.gameSrc }}<a class="sx-btn" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "openNewTab" }}</a>{{ end }}
         </div>
-        <div class="game-play-actions">
-            <a class="btn btn-ghost" href="{{ "games/" | relLangURL }}">&larr; {{ i18n "backToGames" }}</a>
-            {{ with .Params.gameSrc }}<a class="btn btn-primary" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "openNewTab" }}</a>{{ end }}
-        </div>
-    </div>
+    </header>
     {{ with .Params.gameSrc }}
-    <div class="game-frame-wrap">
-        <iframe class="game-frame" src="{{ . }}" title="{{ $.Title }}" loading="lazy" allowfullscreen></iframe>
-    </div>
+    <div class="sx-game-frame-wrap reveal"><iframe class="sx-game-frame" src="{{ . }}" title="{{ $.Title }}" loading="lazy" allowfullscreen></iframe></div>
     {{ else }}
-    <p class="post-empty">{{ i18n "gameNoSrc" }}</p>
+    <p class="sx-empty">{{ i18n "gameNoSrc" }}</p>
     {{ end }}
 </div>
 {{ end }}

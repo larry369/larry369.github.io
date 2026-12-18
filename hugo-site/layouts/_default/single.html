@@ -1,29 +1,23 @@
-{{ define "main" }}
-<article class="post">
-    <header class="post-header">
-        <div class="post-meta">
+﻿{{ define "main" }}
+<article class="sx-container sx-article">
+    <header class="sx-article-header reveal in">
+        <div class="sx-article-meta">
             <time>{{ .Date.Format "2006/01/02" }}</time>
-            {{ with .Params.categories }}<span class="post-category">{{ index . 0 }}</span>{{ end }}
+            {{ with .Params.categories }}<span>{{ upper (index . 0) }}</span>{{ end }}
         </div>
-        <h1 class="post-title">{{ .Title }}</h1>
-        {{ with .Params.description }}<p class="post-description">{{ . }}</p>{{ end }}
+        <h1 class="sx-article-title">{{ .Title }}</h1>
+        {{ with .Params.description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
     </header>
-
-    <div class="post-content">
-        {{ .Content }}
-    </div>
-
+    <div class="sx-prose reveal">{{ .Content }}</div>
     {{ with .Params.tags }}
-    <div class="post-tags">
-        {{ range . }}<a href="{{ "tags/" | relURL }}{{ . | urlize }}" class="tag">#{{ . }}</a>{{ end }}
+    <div class="sx-tag-row">
+        {{ range . }}<a href="{{ "tags/" | relURL }}{{ . | urlize }}" class="sx-tag">#{{ . }}</a>{{ end }}
     </div>
     {{ end }}
-
-    <div class="post-nav">
-        {{ with .PrevInSection }}<a href="{{ .RelPermalink }}" class="nav-prev">&larr; {{ .Title }}</a>{{ end }}
-        {{ with .NextInSection }}<a href="{{ .RelPermalink }}" class="nav-next">{{ .Title }} &rarr;</a>{{ end }}
+    <div class="sx-post-nav">
+        {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">&laquo; {{ .Title }}</a>{{ end }}
+        {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title }} &raquo;</a>{{ end }}
     </div>
-
     {{ partial "comments.html" . }}
 </article>
 {{ end }}

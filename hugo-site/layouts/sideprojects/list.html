@@ -1,32 +1,30 @@
-{{ define "main" }}
-<div class="side-project-list">
-    {{ .Content }}
+﻿{{ define "main" }}
+<div class="sx-container">
+    <header class="sx-page-head reveal in">
+        <div class="sx-kicker">PROJECTS</div>
+        <h1 class="sx-page-title">{{ .Title }}</h1>
+        <div class="sx-prose sx-page-desc">{{ .Content }}</div>
+    </header>
     {{ if .Pages }}
-    <div class="side-grid">
+    <div class="sx-card-grid">
         {{ range .Pages }}
-        {{ $p := . }}
-        <article class="project-card side-card">
-            {{ with .Params.image }}<a class="side-thumb" href="{{ $p.RelPermalink }}"><img src="{{ . }}" alt="{{ $p.Title }}"></a>{{ end }}
-            <div class="post-meta">
-                <time>{{ .Date.Format "2006/01/02" }}</time>
-                {{ if .Params.featured }}<span class="post-category">{{ i18n "featured" }}</span>{{ end }}
-            </div>
-            <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-            {{ with .Params.impact }}<p class="project-impact">{{ . }}</p>{{ end }}
-            <p class="post-excerpt">{{ with $p.Params.description }}{{ . }}{{ else }}{{ $p.Summary | plainify | truncate 160 }}{{ end }}</p>
-            {{ with .Params.tech }}
-            <div class="project-tags">{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
-            {{ end }}
-            <div class="side-links">
-                <a href="{{ $p.RelPermalink }}" class="read-more">{{ i18n "details" }} &rarr;</a>
-                {{ with $p.Params.link }}<a href="{{ . }}" target="_blank" rel="noopener">Demo &nearr;</a>{{ end }}
-                {{ with $p.Params.repo }}<a href="{{ . }}" target="_blank" rel="noopener">GitHub &nearr;</a>{{ end }}
+        <article class="sx-card reveal">
+            {{ with .Params.image }}<div class="sx-card-media"><a href="{{ .RelPermalink }}"><img src="{{ . }}" alt="{{ $.Title }}"></a></div>{{ end }}
+            <div class="sx-card-index">{{ .Date.Format "2006.01.02" }}{{ if .Params.featured }} / FEATURED{{ end }}</div>
+            <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+            {{ with .Params.impact }}<p>{{ . }}</p>{{ end }}
+            <p>{{ with .Params.description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 140 }}{{ end }}</p>
+            {{ with .Params.tech }}<div class="sx-tag-row">{{ range . }}<span class="sx-tag">{{ . }}</span>{{ end }}</div>{{ end }}
+            <div class="sx-card-foot">
+                <a class="sx-link" href="{{ .RelPermalink }}">{{ i18n "details" }} <span class="arr">→</span></a>
+                {{ with .Params.link }}<a class="sx-link sx-link-muted" href="{{ . }}" target="_blank" rel="noopener">DEMO &nearr;</a>{{ end }}
+                {{ with .Params.repo }}<a class="sx-link sx-link-muted" href="{{ . }}" target="_blank" rel="noopener">GITHUB &nearr;</a>{{ end }}
             </div>
         </article>
         {{ end }}
     </div>
     {{ else }}
-    <p class="post-empty">{{ i18n "noSideProjects" }} <a href="{{ "/admin/" | relURL }}">{{ i18n "admin" }}</a> {{ i18n "addOne" }}</p>
+    <p class="sx-empty">{{ i18n "noSideProjects" }} <a href="{{ "/admin/" | relURL }}">{{ i18n "admin" }}</a> {{ i18n "addOne" }}</p>
     {{ end }}
 </div>
 {{ end }}

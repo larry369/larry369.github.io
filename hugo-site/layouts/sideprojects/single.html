@@ -1,36 +1,24 @@
-{{ define "main" }}
-{{ $p := . }}
-<article class="post side-single">
-    <header class="post-header">
-        <div class="post-meta">
-            <time>{{ .Date.Format "2006/01/02" }}</time>
-            <span class="post-category">{{ i18n "featured" }}</span>
+﻿{{ define "main" }}
+<article class="sx-container sx-article">
+    <header class="sx-article-header reveal in">
+        <div class="sx-article-meta"><time>{{ .Date.Format "2006/01/02" }}</time><span>PROJECT</span></div>
+        <h1 class="sx-article-title">{{ .Title }}</h1>
+        {{ with .Params.description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
+        {{ with .Params.image }}<div class="sx-card-media" style="max-height:480px"><img src="{{ . }}" alt="{{ $.Title }}"></div>{{ end }}
+        {{ with .Params.impact }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
+        {{ if or .Params.link .Params.repo }}
+        <div class="sx-game-actions">
+            {{ with .Params.link }}<a class="sx-btn" href="{{ . }}" target="_blank" rel="noopener">DEMO</a>{{ end }}
+            {{ with .Params.repo }}<a class="sx-btn sx-btn-ghost" href="{{ . }}" target="_blank" rel="noopener">GITHUB</a>{{ end }}
         </div>
-        <h1 class="post-title">{{ .Title }}</h1>
-        {{ with .Params.description }}<p class="post-description">{{ . }}</p>{{ end }}
+        {{ end }}
+        {{ with .Params.tech }}<div class="sx-tag-row">{{ range . }}<span class="sx-tag">{{ . }}</span>{{ end }}</div>{{ end }}
     </header>
-
-    {{ with .Params.image }}<img class="side-hero" src="{{ . }}" alt="{{ $p.Title }}">{{ end }}
-    {{ with .Params.impact }}<p class="side-impact">{{ . }}</p>{{ end }}
-
-    {{ if or .Params.link .Params.repo }}
-    <div class="side-links side-links-hero">
-        {{ with .Params.link }}<a class="btn btn-primary" href="{{ . }}" target="_blank" rel="noopener">Demo</a>{{ end }}
-        {{ with .Params.repo }}<a class="btn btn-ghost" href="{{ . }}" target="_blank" rel="noopener">GitHub</a>{{ end }}
+    <div class="sx-prose reveal">{{ .Content }}</div>
+    <div class="sx-post-nav">
+        <a href="{{ "sideprojects/" | relLangURL }}">&laquo; {{ i18n "allSideProjects" }}</a>
+        {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title }} &raquo;</a>{{ end }}
     </div>
-    {{ end }}
-
-    <div class="post-content">{{ .Content }}</div>
-
-    {{ with .Params.tech }}
-    <div class="post-tags">{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
-    {{ end }}
-
-    <div class="post-nav">
-        <a href="{{ "sideprojects/" | relLangURL }}" class="nav-prev">&larr; {{ i18n "allSideProjects" }}</a>
-        {{ with .NextInSection }}<a href="{{ .RelPermalink }}" class="nav-next">{{ .Title }} &rarr;</a>{{ end }}
-    </div>
-
     {{ partial "comments.html" . }}
 </article>
 {{ end }}

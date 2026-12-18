@@ -1,19 +1,12 @@
-{{ with .Site.Params.utterancesRepo }}
-<div class="comments" id="comments">
-    <h3>{{ i18n "comments" }}</h3>
-    <p class="comments-hint">{{ i18n "commentsHint" }}</p>
-    <div id="utterances-container"></div>
+﻿{{ with .Site.Params.utterancesRepo }}
+<div class="comments sx-section-tight">
+    <h3>Comments</h3>
+    <p class="comments-hint">Public discussion powered by Utterances.</p>
+    <script src="https://utteranc.es/client.js"
+        repo="{{ . }}"
+        issue-term="pathname"
+        theme="github-dark"
+        crossorigin="anonymous"
+        async></script>
 </div>
-<script>
-(function () {
-    var s = document.createElement('script');
-    s.src = 'https://utteranc.es/client.js';
-    s.setAttribute('repo', '{{ . }}');
-    s.setAttribute('issue-term', 'pathname');
-    s.setAttribute('theme', '{{ $.Site.Params.utterancesTheme | default "github-light" }}');
-    s.setAttribute('crossorigin', 'anonymous');
-    s.async = true;
-    document.getElementById('utterances-container').appendChild(s);
-})();
-</script>
 {{ end }}

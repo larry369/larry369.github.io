@@ -1,26 +1,25 @@
-{{ define "main" }}
-<div class="skills-page">
-    <div class="section-kicker">Agent / Workflow</div>
-    <h1 class="section-title">Agent Skills</h1>
-    {{ .Content }}
+﻿{{ define "main" }}
+<div class="sx-container">
+    <header class="sx-page-head reveal in">
+        <div class="sx-kicker">AGENT SKILLS</div>
+        <h1 class="sx-page-title">AGENT SKILLS</h1>
+        <div class="sx-prose sx-page-desc">{{ .Content }}</div>
+    </header>
     {{ if .Pages }}
-    <div class="featured-grid skills-grid">
+    <div class="sx-card-grid">
         {{ range .Pages.ByDate.Reverse }}
-        {{ $p := . }}
-        <article class="fun-card skill-card">
-            <div class="fc-index">{{ with $p.Params.scope }}{{ upper . }}{{ else }}SKILL{{ end }} / {{ $p.Date.Format "2006-01-02" }}</div>
-            <h3><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h3>
-            {{ with $p.Params.impact }}<p class="project-impact">{{ . }}</p>{{ end }}
-            <p>{{ with $p.Params.description }}{{ . }}{{ else }}{{ $p.Summary | plainify | truncate 160 }}{{ end }}</p>
-            {{ with $p.Params.tech }}
-            <div class="project-tags">{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
-            {{ end }}
-            <div class="fc-foot"><a href="{{ $p.RelPermalink }}">{{ i18n "viewContent" }}</a><span class="arr">?</span></div>
+        <article class="sx-card reveal">
+            <div class="sx-card-index">{{ with .Params.scope }}{{ upper . }}{{ else }}SKILL{{ end }} / {{ .Date.Format "2006.01.02" }}</div>
+            <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+            {{ with .Params.impact }}<p>{{ . }}</p>{{ end }}
+            <p>{{ with .Params.description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 140 }}{{ end }}</p>
+            {{ with .Params.tech }}<div class="sx-tag-row">{{ range . }}<span class="sx-tag">{{ . }}</span>{{ end }}</div>{{ end }}
+            <div class="sx-card-foot"><a class="sx-link" href="{{ .RelPermalink }}">{{ i18n "viewContent" }} <span class="arr">→</span></a></div>
         </article>
         {{ end }}
     </div>
     {{ else }}
-    <p class="post-empty">{{ i18n "noSkills" }}</p>
+    <p class="sx-empty">{{ i18n "noSkills" }}</p>
     {{ end }}
 </div>
 {{ end }}
