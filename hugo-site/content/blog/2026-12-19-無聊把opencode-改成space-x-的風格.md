@@ -7,7 +7,7 @@ categories:
 tags:
   - opencode
 image: ''
-draft: true
+draft: false
 ---
 
 ---
