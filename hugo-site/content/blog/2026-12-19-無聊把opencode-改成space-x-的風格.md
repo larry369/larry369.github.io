@@ -6,7 +6,7 @@ categories:
   - 太無聊
 tags:
   - opencode
-image: /images/uploads/20261219-142754.png
+image: ''
 draft: false
 ---
 
