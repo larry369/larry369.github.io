@@ -13,15 +13,17 @@ draft: false
 # OpenCode 2.6.4 改造 SpaceX 專屬風格完整指南
 
 本指南整理了將 **OpenCode (v2.6.4)** 改造成 **SpaceX** 航太風格的完整步驟與檔案內容，包含：
+
 1. **專屬 SpaceX 透明深海藍配色主題**（`spacex.json`）
 2. **啟用主題與介面設定**（`cli.json`）
 3. **首頁「opencode」大字替換為「spacex」（`space` 全灰＋`x` 純白）**（`patch_spacex.py`）
 
----
+***
 
 ## 第一步：建立 SpaceX 專屬配色主題 (`spacex.json`)
 
 在你的使用者設定目錄下建立（或覆蓋）主題檔案：
+
 - **Windows 路徑**：`C:\Users\larry\.config\opencode\themes\spacex.json`
 - **macOS / Linux 路徑**：`~/.config/opencode/themes/spacex.json`
 
@@ -416,11 +418,12 @@ draft: false
 
 > **關鍵提示**：OpenCode 2.6.4 要求 `feedback` 底下必須包一層 `{ "base": "..." }` 物件，`background` 設為 `"transparent"` 即可透出你的終端機星艦背景圖。
 
----
+***
 
 ## 第二步：設定 OpenCode 啟用主題 (`cli.json`)
 
 打開或建立設定檔：
+
 - **Windows 路徑**：`C:\Users\larry\.config\opencode\cli.json`
 - **macOS / Linux 路徑**：`~/.config/opencode/cli.json`
 
@@ -450,11 +453,12 @@ draft: false
 }
 ```
 
----
+***
 
 ## 第三步：將首頁大字 `opencode` 替換為 `spacex` (`patch_spacex.py`)
 
 因為 OpenCode 2.6.4 將首頁中央 Logo 寫死在執行檔中，我們透過 Python 腳本直接替換執行檔內部的 UTF-16LE 像素字元：
+
 - 左半邊 19 字元寬（灰色區塊）：完整放入 **`space`**（5 個字母全部統一灰色）
 - 右半邊 19 字元寬（純白區塊）：只放 **`x`**（保持亮白色突出）
 
@@ -509,20 +513,22 @@ print(f"完美完工！共替換 {replaced} / 7 組字元。")
 ### 執行方式（Windows PowerShell / CMD）
 
 1. 先強制結束背景執行中的 OpenCode（避免檔案被鎖定）：
-   ```powershell
-   taskkill /F /IM opencode.exe
-   ```
+
+```powershell
+taskkill /F /IM opencode.exe
+```
+
 2. 執行替換腳本：
-   ```powershell
-   py patch_spacex.py
-   ```
+
+```powershell
+py patch_spacex.py
+```
+
 3. 重新啟動 `opencode` 即可看到完整效果！
 
----
+***
 
 ## 日後維護與還原備忘
 
 - **如果更新了 OpenCode 版本**：執行 `opencode upgrade` 或 `npm update` 後，執行檔會被覆蓋回預設 Logo。請先刪除舊的 `opencode.exe.bak` 備份檔，再重新執行一次 `py patch_spacex.py`。
 - **如果想還原回原版 Logo**：關閉 OpenCode 後，刪掉 `opencode.exe`，再把 `opencode.exe.bak` 重新命名為 `opencode.exe` 即可。
-
-![](/images/uploads/20261219-142754.png)
