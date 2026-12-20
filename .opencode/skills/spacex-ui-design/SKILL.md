@@ -1,4 +1,4 @@
-﻿---
+---
 name: spacex-ui-design
 description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風格極簡 UI。當要修改版型、首頁、一屏一區塊、膠囊按鈕、內頁列表或滾動節奏時觸發。
 ---
@@ -51,12 +51,13 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 
 ### 精選區塊
 - 資料來源：`blog`、`sideprojects`、`games`；排除標題為 `test` 的草稿；最多 2 篇文章 + 1 篇專案 + 2 款遊戲，再按日期取前 4 篇
-- `.sx-feature`：`min-height:85vh`、置中對齊、上方 1px `#3a3a3f` 線；`.sx-feature-inner` 最大寬度 900px 並靠左
-- 內容只保留四件：`.sx-feature-meta`（`YYYY.MM.DD — 分類`）、`.sx-feature-title`（`clamp(2.6rem,6vw,5.6rem) / 800`）、`.sx-feature-summary`（一句話，`truncate 160`）、一顆按鈕（文章 `READ →`，其他 `EXPLORE →`）
+- `.sx-feature`：`min-height:72vh`、置中對齊、上方 1px `#3a3a3f` 線；`.sx-feature-inner` 最大寬度 780px 並靠左
+- 內容只保留四件：`.sx-feature-meta`（`YYYY.MM.DD — 分類`，mono 小字）、`.sx-feature-title`（`clamp(1.8rem,4.2vw,3.4rem) / 800`）、`.sx-feature-summary`（一句話，`truncate 160`，`.95rem` 次要文字色）、一顆按鈕（文章 `READ →`，其他 `EXPLORE →`）
+- 背景圖：若該篇有 `.Params.image`，`index.html` 會注入 `--feature-bg`，CSS 以深色左到右漸層疊圖顯示（保證文字可讀）；無圖片則維持純黑底
 - 分類：文章用首個 category，其餘用 `upper .Section`，`SIDEPROJECTS` 顯示為 `PROJECTS`
 
 ### 底部導流
-- `.sx-archive`：`min-height:75vh`、上方 1px 線；標題 `ARCHIVES` + 一句說明
+- `.sx-archive`：`min-height:60vh`、上方 1px 線；標題 `ARCHIVES`（`clamp(2.2rem,5.5vw,4.2rem)`）+ 一句說明
 - 兩顆膠囊按鈕由 `.Params.archive_buttons` 渲染：`VIEW ALL ARCHIVES →` 連到文章列表、`VIEW ALL PROJECTS →` 連到專案列表；眉題與標題讀 `.Params.archive_kicker`、`.Params.archive_title`
 
 ## 4. 膠囊幽靈按鈕
@@ -84,10 +85,11 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 - 技術棧與經歷皆使用 `.sx-spec-sheet` + `.sx-spec-row` 的極簡雙欄細線列表：以 `range .Params.specs`、`range .Params.experience` 渲染；左欄 `.sx-spec-label`（mono / 小字 / 灰色，讀 `label`）、右欄 `.sx-spec-value`（大字 / 800 / 冷白，讀 `value`，`description` 用 `<p>` 一般字級）
 - 聯絡區 `.sx-comms-copy` 與按鈕分別讀 `.Params.contact_copy`、`.Params.contact_buttons`（label / url / external）；章節眉題與標題讀 `stack_*`、`experience_*`、`contact_*` 欄位
 - 列表頁、文章頁、遊戲頁移除 `//` 前綴與「發射紀錄 / 任務」文案；按鈕、標籤、箭頭一律使用 `→`
+- 列表/卡片/文章字級刻意克制：頁面標題 `clamp(2rem,5vw,3.6rem)`、列表標題 `1.35rem`、卡片標題 `1.35rem`、文章標題 `clamp(1.8rem,4.2vw,3rem)`、內文約 `.95rem`，避免巨型招牌感
 - Footer 只保留版權、Hugo 與外部連結
 
 ## 6. 互動與動效
-- 使用原生 `IntersectionObserver` 做捲動淡入（`.reveal` → `.in`），位移 18px、時長 .7s
+- 使用原生 `IntersectionObserver` 做捲動淡入（`.reveal` → `.in`），位移 18px、時長 .7s；`baseof.html` 以 `no-js/js` class 切換，CSS 只在 `.js` 時隱藏 `.reveal`，確保 JS 未載入/未觸發時內容仍可見
 - Hover 只做填色、底線或箭頭位移 4–5px，不做誇張彈跳
 - 尊重 `prefers-reduced-motion`
 

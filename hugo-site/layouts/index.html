@@ -37,7 +37,15 @@
 {{ if eq $category "SIDEPROJECTS" }}{{ $category = "PROJECTS" }}{{ end }}
 {{ if eq .Section "blog" }}{{ with .Params.categories }}{{ $category = upper (index . 0) }}{{ end }}{{ end }}
 {{ $action := $readLabel }}{{ if ne .Section "blog" }}{{ $action = $exploreLabel }}{{ end }}
-<section class="sx-feature">
+{{ $bg := "" }}
+{{ with .Params.image }}
+  {{ if or (hasPrefix . "http://") (hasPrefix . "https://") }}
+    {{ $bg = . }}
+  {{ else }}
+    {{ $bg = . | relURL }}
+  {{ end }}
+{{ end }}
+<section class="sx-feature"{{ if $bg }} style="--feature-bg:url('{{ $bg }}')"{{ end }}>
     <div class="sx-container sx-feature-inner">
         <div class="sx-feature-meta reveal">
             <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>

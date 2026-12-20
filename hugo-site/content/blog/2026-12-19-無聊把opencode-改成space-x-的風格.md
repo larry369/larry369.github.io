@@ -10,13 +10,6 @@ image: ''
 draft: false
 ---
 
----
-title: OpenCode 2.6.4 改造 SpaceX 專屬風格完整指南
-date: 2026-12-19
----
-
-# OpenCode 2.6.4 改造 SpaceX 專屬風格完整指南
-
 本指南整理了將 OpenCode (v2.6.4) 改造成 SpaceX 航太風格的完整步驟與檔案內容，包含：
 
 * 專屬 SpaceX 透明深海藍配色主題（`spacex.json`）
