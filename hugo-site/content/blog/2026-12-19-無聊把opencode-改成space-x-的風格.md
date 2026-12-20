@@ -10,401 +10,64 @@ image: ''
 draft: false
 ---
 
-這陣子無聊把 OpenCode (v2.6.4) 改造成 SpaceX 航太風格，整理了完整步驟與檔案內容，包含：
+這半年把主力開發模式切換成 AI 輔助（Vibe Coding）之後，寫新功能的速度確實快了好幾倍。但只要專案稍微有一點規模，很快就會遇到幾個讓人頭痛的通病：
 
-1. **專屬 SpaceX 透明深海藍配色主題**（`spacex.json`）
-2. **啟用主題與介面設定**（`cli.json`）
-3. **首頁大字替換**（將 `opencode` 改為 `space` 全灰＋`x` 純白的 `patch_spacex.py`）
+1. **記憶力只有金魚等級**：每次開新對話，AI 就忘記這個專案的目錄結構、命名習慣跟技術選型。
+2. **過度熱心亂改一通**：請它修一個小 Bug，結果它順手幫你重構了三個不相關的檔案，甚至把原本正常的邏輯改壞。
+3. **前後風格不一致**：今天幫你用某種寫法處理 API 錯誤，明天又換另一套寫法，整份專案變成拼裝車。
 
-## 一、建立 SpaceX 專屬配色主題（`spacex.json`）
+後來發現，問題通常不在模型不夠聰明，而是**我們沒有給它一份清楚的「團隊新進人員手冊」**。這也是我開始在專案裡導入 `AGENTS.md` 和 `SKILL.md` 的原因。
 
-在你的使用者設定目錄下建立（或覆蓋）主題檔案：
+## 一、用 `AGENTS.md` 建立專案的「全域底線」
 
-- **Windows 路徑**：`C:\Users\larry\.config\opencode\themes\spacex.json`
-- **macOS / Linux 路徑**：`~/.config/opencode/themes/spacex.json`
+`AGENTS.md` 放在專案根目錄，角色就像這份專案的憲法。只要 AI Agent 進到這個專案，第一件事就是讀它。我通常會把最常被 AI 搞砸的規則寫進去，而且**越具體越好，少寫空泛的形容詞**：
 
-```json
-{
-  "$schema": "[https://opencode.ai/theme.json](https://opencode.ai/theme.json)",
-  "base": {
-    "categorical": [
-      "accent",
-      "interactive",
-      "cyan",
-      "purple",
-      "green"
-    ],
-    "text": {
-      "base": "$hue.gray.200",
-      "muted": "$hue.gray.500",
-      "faint": "$hue.gray.600",
-      "selection": "$hue.gray.100",
-      "action": {
-        "primary": {
-          "base": "$hue.blue.300",
-          "$hovered": "$hue.blue.200",
-          "$focused": "$hue.blue.200",
-          "$pressed": "$hue.blue.100",
-          "$selected": "$hue.blue.200",
-          "$disabled": "$hue.gray.600"
-        },
-        "secondary": {
-          "base": "$hue.gray.300",
-          "$hovered": "$hue.gray.100",
-          "$focused": "$hue.gray.100",
-          "$pressed": "$hue.gray.200",
-          "$selected": "$hue.gray.100",
-          "$disabled": "$hue.gray.600"
-        },
-        "destructive": {
-          "base": "#ef4444",
-          "$hovered": "#f87171",
-          "$focused": "#f87171",
-          "$pressed": "#fca5a5",
-          "$selected": "#f87171",
-          "$disabled": "#475569"
-        }
-      },
-      "formfield": {
-        "base": "$hue.gray.200",
-        "$hovered": "$hue.gray.100",
-        "$focused": "$hue.gray.100",
-        "$pressed": "$hue.gray.100",
-        "$selected": "$hue.gray.100",
-        "$disabled": "$hue.gray.600"
-      },
-      "feedback": {
-        "info": {
-          "base": "$hue.blue.200"
-        },
-        "success": {
-          "base": "$hue.green.400"
-        },
-        "warning": {
-          "base": "$hue.yellow.400"
-        },
-        "error": {
-          "base": "#dc2626"
-        }
-      }
-    },
-    "background": {
-      "base": "transparent",
-      "selection": "$hue.blue.400",
-      "raised": {
-        "base": "transparent",
-        "high": "$hue.gray.900",
-        "max": "$hue.gray.800"
-      },
-      "action": {
-        "primary": {
-          "base": "$hue.blue.400",
-          "$hovered": "$hue.blue.500",
-          "$focused": "$hue.blue.500",
-          "$pressed": "$hue.blue.600",
-          "$selected": "$hue.blue.400",
-          "$disabled": "$hue.gray.800"
-        },
-        "secondary": {
-          "base": "transparent",
-          "$hovered": "$hue.gray.800",
-          "$focused": "$hue.gray.800",
-          "$pressed": "$hue.gray.700",
-          "$selected": "$hue.gray.800",
-          "$disabled": "transparent"
-        },
-        "destructive": {
-          "base": "$hue.red.800",
-          "$hovered": "$hue.red.700",
-          "$focused": "$hue.red.700",
-          "$pressed": "$hue.red.600",
-          "$selected": "$hue.red.700",
-          "$disabled": "$hue.gray.800"
-        }
-      },
-      "formfield": {
-        "base": "transparent",
-        "$hovered": "transparent",
-        "$focused": "transparent",
-        "$pressed": "transparent",
-        "$selected": "transparent",
-        "$disabled": "transparent"
-      },
-      "feedback": {
-        "info": {
-          "base": "$hue.blue.800"
-        },
-        "success": {
-          "base": "$hue.green.800"
-        },
-        "warning": {
-          "base": "$hue.yellow.800"
-        },
-        "error": {
-          "base": "$hue.red.800"
-        }
-      }
-    },
-    "border": {
-      "base": "$hue.gray.800",
-      "active": "$hue.blue.300",
-      "subtle": "$hue.gray.900"
-    },
-    "scrollbar": {
-      "base": "$hue.gray.700",
-      "$hovered": "$hue.blue.300"
-    },
-    "diff": {
-      "text": {
-        "added": "$hue.green.300",
-        "removed": "$hue.red.300",
-        "context": "$hue.gray.400",
-        "hunkHeader": "$hue.blue.300"
-      },
-      "background": {
-        "added": "transparent",
-        "removed": "transparent",
-        "context": "transparent"
-      },
-      "highlight": {
-        "added": "$hue.green.200",
-        "removed": "$hue.red.200"
-      },
-      "lineNumber": {
-        "text": "$hue.gray.600",
-        "background": {
-          "added": "transparent",
-          "removed": "transparent"
-        }
-      }
-    },
-    "syntax": {
-      "comment": "$hue.gray.500",
-      "keyword": "$hue.blue.300",
-      "function": "$hue.blue.200",
-      "variable": "$hue.gray.200",
-      "string": "$hue.green.300",
-      "number": "$hue.yellow.400",
-      "type": "$hue.gray.300",
-      "operator": "$hue.blue.300",
-      "punctuation": "$hue.gray.400"
-    },
-    "markdown": {
-      "text": "$hue.gray.200",
-      "heading": "$hue.blue.300",
-      "link": "$hue.blue.200",
-      "linkText": "$hue.blue.300",
-      "code": "$hue.green.300",
-      "blockQuote": "$hue.gray.400",
-      "emphasis": "$hue.gray.300",
-      "strong": "$hue.gray.100",
-      "horizontalRule": "$hue.gray.800",
-      "listItem": "$hue.blue.300",
-      "listEnumeration": "$hue.blue.200",
-      "image": "$hue.blue.300",
-      "imageText": "$hue.blue.200",
-      "codeBlock": "$hue.gray.200"
-    },
-    "@dialog": {
-      "background": {
-        "base": "$hue.gray.900",
-        "raised": {
-          "base": "$hue.gray.900",
-          "high": "$hue.gray.800",
-          "max": "$hue.gray.700"
-        }
-      }
-    }
-  },
-  "light": {
-    "hue": {
-      "gray": {
-        "100": "#0f172a",
-        "200": "#1e293b",
-        "300": "#334155",
-        "400": "#475569",
-        "500": "#64748b",
-        "600": "#94a3b8",
-        "700": "#cbd5e1",
-        "800": "#e2e8f0",
-        "900": "#f8fafc"
-      },
-      "red": {
-        "100": "#7f1d1d",
-        "200": "#991b1b",
-        "300": "#b91c1c",
-        "400": "#dc2626",
-        "500": "#ef4444",
-        "600": "#f87171",
-        "700": "#fca5a5",
-        "800": "#fecaca",
-        "900": "#fef2f2"
-      },
-      "orange": {
-        "100": "#7c2d12",
-        "200": "#9a3412",
-        "300": "#c2410c",
-        "400": "#ea580c",
-        "500": "#f97316",
-        "600": "#fb923c",
-        "700": "#fdba74",
-        "800": "#fed7aa",
-        "900": "#fff7ed"
-      },
-      "yellow": {
-        "100": "#78350f",
-        "200": "#92400e",
-        "300": "#b45309",
-        "400": "#d97706",
-        "500": "#f59e0b",
-        "600": "#fbbf24",
-        "700": "#fcd34d",
-        "800": "#fde68a",
-        "900": "#fffbeb"
-      },
-      "green": {
-        "100": "#064e3b",
-        "200": "#065f46",
-        "300": "#047857",
-        "400": "#059669",
-        "500": "#10b981",
-        "600": "#34d399",
-        "700": "#6ee7b7",
-        "800": "#a7f3d0",
-        "900": "#ecfdf5"
-      },
-      "cyan": {
-        "100": "#164e63",
-        "200": "#155e75",
-        "300": "#0e7490",
-        "400": "#0891b2",
-        "500": "#06b6d4",
-        "600": "#22d3ee",
-        "700": "#67e8f9",
-        "800": "#a5f3fc",
-        "900": "#ecfeff"
-      },
-      "blue": {
-        "100": "#003355",
-        "200": "#005288",
-        "300": "#0369a1",
-        "400": "#0284c7",
-        "500": "#0ea5e9",
-        "600": "#38bdf8",
-        "700": "#7dd3fc",
-        "800": "#bae6fd",
-        "900": "#f0f9ff"
-      },
-      "purple": {
-        "100": "#4c1d95",
-        "200": "#5b21b6",
-        "300": "#6d28d9",
-        "400": "#7c3aed",
-        "500": "#8b5cf6",
-        "600": "#a78bfa",
-        "700": "#c4b5fd",
-        "800": "#ddd6fe",
-        "900": "#f5f3ff"
-      },
-      "accent": "$hue.blue",
-      "interactive": "$hue.cyan",
-      "neutral": "$hue.gray"
-    }
-  },
-  "dark": {
-    "hue": {
-      "gray": {
-        "100": "#ffffff",
-        "200": "#f1f5f9",
-        "300": "#cbd5e1",
-        "400": "#94a3b8",
-        "500": "#64748b",
-        "600": "#475569",
-        "700": "#334155",
-        "800": "#1e293b",
-        "900": "#0b1120"
-      },
-      "red": {
-        "100": "#fecaca",
-        "200": "#fca5a5",
-        "300": "#f87171",
-        "400": "#ef4444",
-        "500": "#dc2626",
-        "600": "#b91c1c",
-        "700": "#991b1b",
-        "800": "#7f1d1d",
-        "900": "#450a0a"
-      },
-      "orange": {
-        "100": "#fed7aa",
-        "200": "#fdba74",
-        "300": "#fb923c",
-        "400": "#f97316",
-        "500": "#ea580c",
-        "600": "#c2410c",
-        "700": "#9a3412",
-        "800": "#7c2d12",
-        "900": "#431407"
-      },
-      "yellow": {
-        "100": "#fde68a",
-        "200": "#fcd34d",
-        "300": "#fbbf24",
-        "400": "#f59e0b",
-        "500": "#d97706",
-        "600": "#b45309",
-        "700": "#92400e",
-        "800": "#78350f",
-        "900": "#451a03"
-      },
-      "green": {
-        "100": "#a7f3d0",
-        "200": "#6ee7b7",
-        "300": "#34d399",
-        "400": "#10b981",
-        "500": "#059669",
-        "600": "#047857",
-        "700": "#065f46",
-        "800": "#064e3b",
-        "900": "#022c22"
-      },
-      "cyan": {
-        "100": "#a5f3fc",
-        "200": "#67e8f9",
-        "300": "#22d3ee",
-        "400": "#06b6d4",
-        "500": "#0891b2",
-        "600": "#0e7490",
-        "700": "#155e75",
-        "800": "#164e63",
-        "900": "#083344"
-      },
-      "blue": {
-        "100": "#bae6fd",
-        "200": "#7dd3fc",
-        "300": "#38bdf8",
-        "400": "#005288",
-        "500": "#0284c7",
-        "600": "#0369a1",
-        "700": "#075985",
-        "800": "#0c4a6e",
-        "900": "#082f49"
-      },
-      "purple": {
-        "100": "#ddd6fe",
-        "200": "#c4b5fd",
-        "300": "#a78bfa",
-        "400": "#8b5cf6",
-        "500": "#7c3aed",
-        "600": "#6d28d9",
-        "700": "#5b21b6",
-        "800": "#4c1d95",
-        "900": "#2e1065"
-      },
-      "accent": "$hue.blue",
-      "interactive": "$hue.cyan",
-      "neutral": "$hue.gray"
-    }
-  }
-}
+```markdown
+# Project Rules (AGENTS.md)
+
+## 技術棧與環境
+- 前端：React + TypeScript + Vite（嚴禁混用 jQuery 或隨意引入未經同意的 UI 套件）
+- 後端：Spring Boot 3 / Java 17（API 統一回傳標準 Result 物件）
+- 資料庫：PostgreSQL
+
+## 開發鐵則
+1. **最小改動原則**：修改既有功能時，只動與需求直接相關的檔案，禁止順便重構無關程式碼。
+2. **型別安全**：TypeScript 嚴禁使用 `any`，所有 API Request / Response 必須定義明確 Interface。
+3. **錯誤處理**：不可吞掉 Exception，必須留下清楚的錯誤日誌與對外錯誤碼。
+4. **執行前確認**：涉及資料庫 Schema 變更或刪除檔案的操作，必須先列出影響範圍並等待確認。
 ```
+
+把這幾條寫死之後，AI 暴走亂改檔案的機率立刻少了一大半。
+
+## 二、用 `SKILL.md` 封裝可重複使用的「任務 SOP」
+
+如果說 `AGENTS.md` 是靜態的專案規範，那 `SKILL.md` 就是**針對特定重複性任務的執行劇本**。
+
+舉例來說，平常開發常需要「新增一支標準 CRUD API」、「把舊的排程邏輯重構成微服務模組」，或是「產出單檔測試工具」。以前每次都要重新打一大串 Prompt 解釋流程，現在直接把步驟寫成對應的 `SKILL.md`，需要時直接呼叫即可：
+
+```markdown
+# Skill: 新增標準後端 API 模組
+
+## 執行步驟
+1. 先讀取 `src/main/java/.../common/Result.java` 確認統一回傳格式。
+2. 依照以下順序建立檔案：
+   - `dto/`：建立 Request 與 Response DTO（加上 Validation 註解）
+   - `repository/`：建立資料存取介面
+   - `service/`：撰寫商業邏輯，交易邊界標註 `@Transactional`
+   - `controller/`：暴露 RESTful 端點，補上基礎參數驗證
+3. 完成後，針對核心 Service 補上至少一個正常流程與一個例外流程的單元測試。
+```
+
+這樣做最大的好處是**產出高度一致**——不管隔了幾個禮拜、換哪個模型來跑，出來的檔案結構跟寫法都會長在同一個軌道上。
+
+## 三、實際踩坑後的幾個小小心得
+
+- **規則不是寫越多越好**：一開始我也曾把 `AGENTS.md` 寫成兩三百行的長篇大論，結果上下文被塞滿，AI 反而容易忽略重點。後來精簡到 **50～80 行以內**，只留真正會踩雷的紅線，效果最好。
+- **每次踩坑就更新一次規範**：只要發現 AI 又犯了某個低級錯誤（例如寫錯日期格式、用錯套件版本），不要只在對話框罵它，直接把那條規則補進 `AGENTS.md`，這個坑以後就不會再踩第二次。
+- **先對齊規格再動手寫碼**：遇到比較複雜的功能，我現在習慣先讓 AI 列出「預計修改哪些檔案、資料流怎麼走」，確認沒問題再讓它改檔，比改完才來收拾殘局省事很多。
+
+## 結語
+
+AI 寫程式真正拉開差距的地方，往往不是誰的 Prompt 寫得比較華麗，而是**誰把自己的工程經驗沉澱成了可重複使用的結構化規範**。
+
+如果你也常覺得 AI 寫出來的東西「能動但很難維護」，不妨從今天開始在專案根目錄建一個 `AGENTS.md`，把你最在意的幾條開發習慣寫進去，體感會差非常多。
