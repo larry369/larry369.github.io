@@ -10,16 +10,17 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 ## 1. 首頁版面架構 (ASCII Blueprint)
 ```text
 +-------------------------------------------------------------------+
-| LARRY LAI                        首頁  文章  專案  遊戲  ...       | <- 固定透明導覽 + 1px 底線
+| LARRY LAI                        首頁  文章  專案  遊戲  ...       | <- 固定導覽：頂部透明，捲動後轉實底 + 1px 底線
 +-------------------------------------------------------------------+
 |                                                                   |
 | BACKEND ENGINEER — TAIWAN                    hero-bg.png 火箭      |
-| YAN-TING LAI                                 （右側背景圖）        | <- Hero min-height:100vh
+| YAN-TING LAI                                 （右側背景圖）        | <- Hero min-height:100vh / 背景緩慢位移
 | 專注於 MES 與 ERP 企業系統的後端工程師。                           |
 | [ ABOUT → ]                                                       |
+| SCROLL                                                            |
 +-------------------------------------------------------------------+ <- 1px #3a3a3f
 | 2026.12.10 — AI                                                   |
-| 超大粗體標題（單欄置左）                                          | <- 精選區塊 min-height:85vh
+| 超大粗體標題（單欄置左）                                          | <- 精選區塊 min-height:72vh
 | 一句話摘要                                                        |
 | [ READ → ]                                                        |
 +-------------------------------------------------------------------+ <- 1px #3a3a3f
@@ -29,7 +30,7 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 | [ EXPLORE → ]                                                     |
 +-------------------------------------------------------------------+ <- 1px #3a3a3f
 | ARCHIVES                                                          |
-| 文章與專案紀錄。                                                  | <- 底部導流 min-height:75vh
+| 文章與專案紀錄。                                                  | <- 底部導流 min-height:60vh
 | [ VIEW ALL ARCHIVES → ]  [ VIEW ALL PROJECTS → ]                  |
 +-------------------------------------------------------------------+
 | © 2026 · BUILT WITH HUGO     GitHub / Email / 關於我               | <- 極簡 Footer
@@ -46,14 +47,15 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 ### Hero
 - `.sx-hero`：`min-height:100vh`（窄屏 `100svh`）、`display:flex;align-items:center`、黑底 + 右側火箭背景圖
 - 背景圖路徑不可寫死 `/images/...`（會在 GitHub Pages 專案站壞掉）；由 `layouts/index.html` 以 inline style 注入 `--hero-bg: url('{{ "images/hero-bg.png" | relURL }}?v={{ now.Unix }}')`，CSS 以 `var(--hero-bg, none)` 消費，並保留漸層遮罩
-- 文字層級：`.sx-hero-kicker` 讀 `.Params.eyebrow`、`.sx-hero-title` 讀 `.Params.hero_title`（`clamp(4rem,11vw,10rem) / 800 / line-height:.9`）、`.sx-hero-desc` 讀 `.Params.hero_subtitle`、一顆 `.Params.hero_button_label` 按鈕（`.Params.hero_button_url`）；預設值仍為 `BACKEND ENGINEER — TAIWAN` / `YAN-TING LAI` / `ABOUT →`
+- 文字層級：`.sx-hero-kicker` 讀 `.Params.eyebrow`、`.sx-hero-title` 讀 `.Params.hero_title`（`clamp(3.4rem,10.5vw,10rem) / 800 / line-height:.9`）、`.sx-hero-desc` 讀 `.Params.hero_subtitle`、一顆 `.Params.hero_button_label` 按鈕（`.Params.hero_button_url`）；預設值仍為 `BACKEND ENGINEER — TAIWAN` / `YAN-TING LAI` / `ABOUT →`
+- 首屏載入使用 `.reveal.in` + `reveal-d1~d3` 做輕量階梯淡入；底部有 `.sx-scroll-cue`（`SCROLL`）提示可下捲；Hero 背景保持靜態，不做 pan/zoom 抖動
 - 不得出現底部 Location / Focus / Status 狀態列
 
 ### 精選區塊
 - 資料來源：`blog`、`sideprojects`、`games`；排除標題為 `test` 的草稿；最多 2 篇文章 + 1 篇專案 + 2 款遊戲，再按日期取前 4 篇
 - `.sx-feature`：`min-height:72vh`、置中對齊、上方 1px `#3a3a3f` 線；`.sx-feature-inner` 最大寬度 780px 並靠左
 - 內容只保留四件：`.sx-feature-meta`（`YYYY.MM.DD — 分類`，mono 小字）、`.sx-feature-title`（`clamp(1.8rem,4.2vw,3.4rem) / 800`）、`.sx-feature-summary`（一句話，`truncate 160`，`.95rem` 次要文字色）、一顆按鈕（文章 `READ →`，其他 `EXPLORE →`）
-- 背景圖：若該篇有 `.Params.image`，`index.html` 會注入 `--feature-bg`，CSS 以深色左到右漸層疊圖顯示（保證文字可讀）；無圖片則維持純黑底
+- 背景圖：若該篇有 `.Params.image`，`index.html` 會注入 `--feature-bg`，CSS 以深色左到右漸層疊圖顯示（保證文字可讀）；無圖片則維持純黑底；手機寬度改為上下漸層避免文字壓在圖上
 - 分類：文章用首個 category，其餘用 `upper .Section`，`SIDEPROJECTS` 顯示為 `PROJECTS`
 
 ### 底部導流
@@ -90,8 +92,17 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 
 ## 6. 互動與動效
 - 使用原生 `IntersectionObserver` 做捲動淡入（`.reveal` → `.in`），位移 18px、時長 .7s；`baseof.html` 以 `no-js/js` class 切換，CSS 只在 `.js` 時隱藏 `.reveal`，確保 JS 未載入/未觸發時內容仍可見
+- 導覽在頂部保持透明，捲動超過 24px 後加上 `.scrolled`（較實底色 + 底線 + 陰影）；行動選單使用 `max-height/opacity` 動畫，並支援 ESC 關閉、點連結關閉、回到桌機寬度自動收合
+- Hero 背景保持靜態（不做 pan/zoom）；卡片圖片 hover 僅做輕微放大與去灰；列表列 hover 僅做小幅位移與箭頭滑動
 - Hover 只做填色、底線或箭頭位移 4–5px，不做誇張彈跳
-- 尊重 `prefers-reduced-motion`
+- 尊重 `prefers-reduced-motion`：停用 reveal 動畫、scroll cue 動畫與主要 transition
+
+## 7. RWD 規範
+- 斷點：`1100px`（卡片 2 欄）、`860px`（手機導覽、hero/列表/頁尾直排）、`640px`（單欄、按鈕滿寬、縮小間距）、`420px`（品牌字與標題再收斂）
+- 手機導覽改漢堡選單；`.sx-mobile-menu` 預設可收合且不可點，展開時才可捲動/點擊
+- Hero/feature 在窄螢幕改為上下漸層遮罩，避免背景圖壓住文字；所有圖片/iframe 需可隨容器縮放（`img,video` max-width 100%，`.sx-game-frame` 使用 `svh`）
+- 窄螢幕左右留白放寬（`--pad:32px`，並用 `env(safe-area-inset-*)` 保護瀏海機）；`.sx-container`/`.sx-nav-inner` 明確套用左右 padding，Hero/feature/archive 內距拆成上下 padding，避免 shorthand 把左右 padding 吃掉而貼邊；首頁 feature/archive 的按鈕改左對齊的自然寬度（`min-width:220px`，不全寬貼邊），避免 `READ/EXPLORE` 按鈕突兀
+- 列表、文章、spec row、post nav 在手機皆改單欄/直排，避免水平溢出
 
 ## 7. 開發防呆與紅線
 1. 首頁與關於我的可變文字、規格表、經歷與按鈕一律放在 frontmatter，透過 `/admin/` 的 `pages` 集合或對應 Markdown 檔修改；不要在 template 寫死
@@ -109,7 +120,7 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 ## 8. 檔案地圖
 ### 版面
 - `hugo-site/layouts/index.html`：Hero + 單欄滿版精選區塊 + 底部導流（文字讀首頁 frontmatter）
-- `hugo-site/layouts/_default/baseof.html`：全站骨架與字體載入
+- `hugo-site/layouts/_default/baseof.html`：全站骨架與字體載入（`main#content`）
 - `hugo-site/layouts/_default/profile.html`：About 雙欄細線列表（specs / experience / contact 由 frontmatter 渲染）
 
 ### 內容與 CMS
@@ -121,15 +132,15 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 - `hugo-site/layouts/partials/header.html`、`footer.html`、`comments.html`
 
 ### 樣式與資源
-- `hugo-site/static/css/style.css`：全站視覺系統（純黑、冷白、膠囊按鈕、85vh 區塊、1px 分隔線）
+- `hugo-site/static/css/style.css`：全站視覺系統（純黑、冷白、膠囊按鈕、72/60vh 區塊、1px 分隔線、RWD）
 - `hugo-site/static/images/hero-bg.png`：Hero 右側火箭背景圖
-- `hugo-site/static/js/main.js`：行動選單 + IntersectionObserver
+- `hugo-site/static/js/main.js`：行動選單 + 導覽捲動狀態 + IntersectionObserver reveal
 
 ### 現行主要 CSS Class
-- 導覽/頁尾：`.sx-nav`, `.sx-nav-inner`, `.sx-brand`, `.sx-nav-links`, `.sx-lang`, `.sx-menu-btn`, `.sx-mobile-menu`, `.sx-footer`, `.sx-footer-inner`
-- 首頁：`.sx-hero`, `.sx-hero-inner`, `.sx-hero-kicker`, `.sx-hero-title`, `.sx-hero-desc`, `.sx-feature`, `.sx-feature-inner`, `.sx-feature-meta`, `.sx-feature-title`, `.sx-feature-summary`, `.sx-archive`, `.sx-archive-inner`, `.sx-archive-kicker`, `.sx-archive-title`
+- 導覽/頁尾：`.sx-nav`, `.sx-nav.scrolled`, `.sx-nav-inner`, `.sx-brand`, `.sx-nav-links`, `.sx-lang`, `.sx-menu-btn`, `.sx-mobile-menu`, `.sx-footer`, `.sx-footer-inner`
+- 首頁：`.sx-hero`, `.sx-hero-inner`, `.sx-hero-kicker`, `.sx-hero-title`, `.sx-hero-desc`, `.sx-scroll-cue`, `.sx-feature`, `.sx-feature-inner`, `.sx-feature-meta`, `.sx-feature-title`, `.sx-feature-summary`, `.sx-archive`, `.sx-archive-inner`, `.sx-archive-kicker`, `.sx-archive-title`
 - 通用：`.sx-container`, `.sx-section`, `.sx-kicker`, `.sx-eyebrow`, `.sx-section-title`, `.sx-actions`, `.sx-btn`, `.sx-btn-arrow`, `.sx-btn-ghost`, `.reveal`
 - 列表/內頁：`.sx-page-head`, `.sx-page-title`, `.sx-list`, `.sx-list-row`, `.sx-card-grid`, `.sx-card`, `.sx-article`, `.sx-article-title`, `.sx-prose`, `.sx-post-nav`
 - About：`.sx-profile-shell`, `.sx-profile-hero`, `.sx-profile-title`, `.sx-spec-sheet`, `.sx-spec-row`, `.sx-spec-label`, `.sx-spec-value`, `.sx-comms`
 
-（本檔已依一屏一區塊改版與 Sveltia 單頁資料結構同步更新）
+（本檔已依 RWD、導覽捲動狀態與輕量動效同步更新）

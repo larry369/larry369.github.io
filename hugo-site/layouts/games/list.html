@@ -7,11 +7,11 @@
     </header>
     {{ if .Pages }}
     <div class="sx-card-grid">
-        {{ range .Pages.ByDate.Reverse }}
-        <a class="sx-card reveal" href="{{ .RelPermalink }}">
-            <div class="sx-card-index">{{ with .Params.label }}{{ upper . }}{{ else }}GAME{{ end }} / {{ .Date.Format "2006.01.02" }}</div>
-            <h3>{{ .Title }}</h3>
-            <p>{{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 120 }}{{ end }}</p>
+        {{ range $i, $p := .Pages.ByDate.Reverse }}
+        <a class="sx-card reveal{{ if lt $i 3 }} reveal-d{{ add (mod $i 3) 1 }}{{ end }}" href="{{ $p.RelPermalink }}">
+            <div class="sx-card-index">{{ with $p.Params.label }}{{ upper . }}{{ else }}GAME{{ end }} / {{ $p.Date.Format "2006.01.02" }}</div>
+            <h3>{{ $p.Title }}</h3>
+            <p>{{ with $p.Description }}{{ . }}{{ else }}{{ $p.Summary | plainify | truncate 120 }}{{ end }}</p>
             <div class="sx-card-foot"><span class="sx-link">EXPLORE <span class="arr">→</span></span></div>
         </a>
         {{ end }}

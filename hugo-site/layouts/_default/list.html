@@ -7,17 +7,17 @@
     </header>
     {{ .Content }}
     <div class="sx-list">
-    {{ range .Paginator.Pages }}
-        <article class="sx-list-row reveal">
+    {{ range $i, $p := .Paginator.Pages }}
+        <article class="sx-list-row reveal{{ if lt $i 3 }} reveal-d{{ add (mod $i 3) 1 }}{{ end }}">
             <div class="sx-list-meta">
-                <time>{{ .Date.Format "2006.01.02" }}</time>
-                {{ with .Params.categories }}<span class="sx-list-cat">{{ upper (index . 0) }}</span>{{ end }}
+                <time>{{ $p.Date.Format "2006.01.02" }}</time>
+                {{ with $p.Params.categories }}<span class="sx-list-cat">{{ upper (index . 0) }}</span>{{ end }}
             </div>
             <div class="sx-list-body">
-                <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-                <p>{{ .Summary | plainify | truncate 160 }}</p>
+                <h2><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h2>
+                <p>{{ $p.Summary | plainify | truncate 160 }}</p>
             </div>
-            <a class="sx-list-action" href="{{ .RelPermalink }}">READ <span class="arr">→</span></a>
+            <a class="sx-list-action" href="{{ $p.RelPermalink }}">READ <span class="arr">→</span></a>
         </article>
     {{ else }}
         <p class="sx-empty">{{ i18n "noPosts" }} <a href="{{ "/admin/" | relURL }}">{{ i18n "admin" }}</a> {{ i18n "createFirstPost" }}</p>
@@ -25,7 +25,7 @@
     </div>
 
     {{ if gt .Paginator.TotalPages 1 }}
-    <nav class="sx-pagination">
+    <nav class="sx-pagination reveal">
         {{ if .Paginator.HasPrev }}<a href="{{ .Paginator.Prev.URL }}">&laquo; {{ i18n "prevPage" }}</a>{{ else }}<span>&laquo; {{ i18n "prevPage" }}</span>{{ end }}
         <span>{{ .Paginator.PageNumber }} / {{ .Paginator.TotalPages }}</span>
         {{ if .Paginator.HasNext }}<a href="{{ .Paginator.Next.URL }}">{{ i18n "nextPage" }} &raquo;</a>{{ else }}<span>{{ i18n "nextPage" }} &raquo;</span>{{ end }}

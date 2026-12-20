@@ -24,12 +24,13 @@
 <section class="sx-hero" style="--hero-bg:url('{{ "images/hero-bg.png" | relURL }}?v={{ now.Unix }}')">
     <div class="sx-container sx-hero-inner">
         <div class="sx-hero-kicker reveal in">{{ $eyebrow }}</div>
-        <h1 class="sx-hero-title reveal in">{{ $heroTitle }}</h1>
-        <p class="sx-hero-desc reveal in">{{ $heroSubtitle }}</p>
-        <div class="sx-actions reveal in">
+        <h1 class="sx-hero-title reveal in reveal-d1">{{ $heroTitle }}</h1>
+        <p class="sx-hero-desc reveal in reveal-d2">{{ $heroSubtitle }}</p>
+        <div class="sx-actions reveal in reveal-d3">
             <a class="sx-btn sx-btn-arrow" href="{{ $heroHref }}">{{ $heroButtonLabel }}</a>
         </div>
     </div>
+    <div class="sx-scroll-cue" aria-hidden="true">SCROLL</div>
 </section>
 
 {{ range $features }}
