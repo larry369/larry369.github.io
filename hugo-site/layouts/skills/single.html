@@ -3,7 +3,7 @@
     <header class="sx-article-header reveal in">
         <div class="sx-article-meta"><span>AGENT SKILL</span>{{ with .Params.scope }}<span>{{ upper . }}</span>{{ end }}<time>{{ .Date.Format "2006/01/02" }}</time></div>
         <h1 class="sx-article-title">{{ .Title }}</h1>
-        {{ with .Params.description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
+        {{ with .Description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
         {{ with .Params.impact }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
         {{ with .Params.tech }}<div class="sx-tag-row">{{ range . }}<span class="sx-tag">{{ . }}</span>{{ end }}</div>{{ end }}
     </header>

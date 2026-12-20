@@ -6,7 +6,7 @@
             {{ with .Params.categories }}<span>{{ upper (index . 0) }}</span>{{ end }}
         </div>
         <h1 class="sx-article-title">{{ .Title }}</h1>
-        {{ with .Params.description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
+        {{ with .Description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
     </header>
     <div class="sx-prose reveal">{{ .Content }}</div>
     {{ with .Params.tags }}

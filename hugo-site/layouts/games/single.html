@@ -3,7 +3,7 @@
     <header class="sx-article-header reveal in">
         <div class="sx-article-meta"><span>GAME</span></div>
         <h1 class="sx-article-title">{{ .Title }}</h1>
-        {{ with .Params.description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
+        {{ with .Description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
         <div class="sx-game-actions">
             <a class="sx-btn sx-btn-ghost" href="{{ "games/" | relLangURL }}">&laquo; {{ i18n "backToGames" }}</a>
             {{ with .Params.gameSrc }}<a class="sx-btn" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "openNewTab" }}</a>{{ end }}

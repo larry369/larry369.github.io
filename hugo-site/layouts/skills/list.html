@@ -12,7 +12,7 @@
             <div class="sx-card-index">{{ with .Params.scope }}{{ upper . }}{{ else }}SKILL{{ end }} / {{ .Date.Format "2006.01.02" }}</div>
             <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
             {{ with .Params.impact }}<p>{{ . }}</p>{{ end }}
-            <p>{{ with .Params.description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 140 }}{{ end }}</p>
+            <p>{{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 140 }}{{ end }}</p>
             {{ with .Params.tech }}<div class="sx-tag-row">{{ range . }}<span class="sx-tag">{{ . }}</span>{{ end }}</div>{{ end }}
             <div class="sx-card-foot"><a class="sx-link" href="{{ .RelPermalink }}">{{ i18n "viewContent" }} <span class="arr">→</span></a></div>
         </article>

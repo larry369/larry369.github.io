@@ -8,12 +8,13 @@
     {{ if .Pages }}
     <div class="sx-card-grid">
         {{ range .Pages }}
+        {{ $p := . }}
         <article class="sx-card reveal">
-            {{ with .Params.image }}<div class="sx-card-media"><a href="{{ .RelPermalink }}"><img src="{{ . }}" alt="{{ $.Title }}"></a></div>{{ end }}
+            {{ with .Params.image }}<div class="sx-card-media"><a href="{{ $p.RelPermalink }}"><img src="{{ . }}" alt="{{ $p.Title }}"></a></div>{{ end }}
             <div class="sx-card-index">{{ .Date.Format "2006.01.02" }}{{ if .Params.featured }} / FEATURED{{ end }}</div>
             <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
             {{ with .Params.impact }}<p>{{ . }}</p>{{ end }}
-            <p>{{ with .Params.description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 140 }}{{ end }}</p>
+            <p>{{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 140 }}{{ end }}</p>
             {{ with .Params.tech }}<div class="sx-tag-row">{{ range . }}<span class="sx-tag">{{ . }}</span>{{ end }}</div>{{ end }}
             <div class="sx-card-foot">
                 <a class="sx-link" href="{{ .RelPermalink }}">{{ i18n "details" }} <span class="arr">→</span></a>

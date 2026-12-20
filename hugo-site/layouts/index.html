@@ -52,7 +52,7 @@
             <span>{{ $category }}</span>
         </div>
         <h2 class="sx-feature-title reveal"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-        <p class="sx-feature-summary reveal">{{ with .Params.description }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Summary | plainify | truncate 160 }}{{ end }}</p>
+        <p class="sx-feature-summary reveal">{{ with .Description }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Summary | plainify | truncate 160 }}{{ end }}</p>
         <a class="sx-btn sx-btn-arrow reveal" href="{{ .RelPermalink }}">{{ $action }}</a>
     </div>
 </section>

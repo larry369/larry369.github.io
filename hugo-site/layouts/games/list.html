@@ -11,7 +11,7 @@
         <a class="sx-card reveal" href="{{ .RelPermalink }}">
             <div class="sx-card-index">{{ with .Params.label }}{{ upper . }}{{ else }}GAME{{ end }} / {{ .Date.Format "2006.01.02" }}</div>
             <h3>{{ .Title }}</h3>
-            <p>{{ with .Params.description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 120 }}{{ end }}</p>
+            <p>{{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 120 }}{{ end }}</p>
             <div class="sx-card-foot"><span class="sx-link">EXPLORE <span class="arr">→</span></span></div>
         </a>
         {{ end }}

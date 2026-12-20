@@ -3,7 +3,7 @@
     <header class="sx-article-header reveal in">
         <div class="sx-article-meta"><time>{{ .Date.Format "2006/01/02" }}</time><span>PROJECT</span></div>
         <h1 class="sx-article-title">{{ .Title }}</h1>
-        {{ with .Params.description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
+        {{ with .Description }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
         {{ with .Params.image }}<div class="sx-card-media" style="max-height:480px"><img src="{{ . }}" alt="{{ $.Title }}"></div>{{ end }}
         {{ with .Params.impact }}<p class="sx-article-desc">{{ . }}</p>{{ end }}
         {{ if or .Params.link .Params.repo }}
