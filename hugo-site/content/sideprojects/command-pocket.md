@@ -10,7 +10,7 @@ tech:
   - Developer Tools CLI
 link: https://marketplace.visualstudio.com/items?itemName=larry369.command-pocket
 repo: https://github.com/larry369/command-pocket-vscode
-image: ''
+image: /images/uploads/demo.png
 featured: true
 draft: false
 ---
