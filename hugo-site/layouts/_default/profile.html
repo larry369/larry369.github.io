@@ -1,10 +1,10 @@
 ﻿{{ define "main" }}
 {{ $isEn := eq .Site.Language.Lang "en" }}
 <div class="sx-container sx-profile-shell">
-  <section class="sx-profile-hero reveal in">
-    <div class="sx-kicker">{{ default "BACKEND ENGINEER — TAIWAN" .Params.profile_kicker }}</div>
-    <h1 class="sx-profile-title">{{ default (cond $isEn "ABOUT" "關於我") .Params.profile_title }}</h1>
-    <p class="sx-profile-lead">{{ default (cond $isEn "Building stable, maintainable enterprise systems with pragmatic architecture, clean interfaces, and automation-first delivery." "專注打造穩定、可維護的企業系統，以務實架構、清晰介面與自動化流程，將複雜需求轉化為可靠交付。") .Params.profile_lead }}</p>
+  <section class="sx-profile-hero">
+    <div class="sx-kicker reveal reveal-d1">{{ default "BACKEND ENGINEER — TAIWAN" .Params.profile_kicker }}</div>
+    <h1 class="sx-profile-title reveal reveal-d2">{{ default (cond $isEn "ABOUT" "關於我") .Params.profile_title }}</h1>
+    <p class="sx-profile-lead reveal reveal-d3">{{ default (cond $isEn "Building stable, maintainable enterprise systems with pragmatic architecture, clean interfaces, and automation-first delivery." "專注打造穩定、可維護的企業系統，以務實架構、清晰介面與自動化流程，將複雜需求轉化為可靠交付。") .Params.profile_lead }}</p>
   </section>
 
   <section class="sx-section sx-profile-section reveal">

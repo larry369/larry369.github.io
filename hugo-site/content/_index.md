@@ -1,6 +1,6 @@
 ---
 title: 賴彥廷 · Yan-Ting Lai
-eyebrow: BACKEND ENGINEER — TAIWAN
+eyebrow: SOFTWARE ENGINEER — TAIWAN
 hero_title: YAN-TING LAI
 hero_subtitle: 軟體工程師
 hero_button_label: ABOUT

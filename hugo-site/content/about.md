@@ -8,17 +8,21 @@ stack_eyebrow: 技術棧
 stack_title: 技術能力
 specs:
   - label: ROLE
-    value: 全端軟體工程師
+    value: 全端軟體工程師 (FULL-STACK ENGINEER)
   - label: LOCATION
     value: TAIWAN
   - label: DOMAIN
-    value: MES / ERP / B2B / SRM...
+    value: MES / ERP / GSCM / B2B / SRM
+  - label: FRONTEND
+    value: TYPESCRIPT / REACT / NEXT.JS / ANGULAR / VITE
   - label: BACKEND
-    value: GO / RUST / SQL / API ARCHITECTURE
-  - label: DESKTOP / TOOLS
-    value: TAURI V2 / CLI AUTOMATION
+    value: JAVA (SPRING BOOT) / C# (.NET) / PYTHON (FASTAPI)
+  - label: DATA & DEVOPS
+    value: POSTGRESQL / SQL SERVER / ORACLE / DOCKER / K8S
   - label: AI WORKFLOW
-    value: AGENTIC CODING (AGENTS.MD & SKILLS)
+    value: AGENTIC CODING (AGENTS.MD & SKILLS) / SPEC KIT (SDD) / VIBE CODING
+  - label: EXPLORING
+    value: RUST / TAURI V2
 experience_eyebrow: 經歷
 experience_title: 工作經歷
 experience:
@@ -39,7 +43,7 @@ contact_title: 聯絡方式
 contact_copy: 如需合作、技術交流或專案洽詢，歡迎透過以下管道聯繫。
 contact_buttons:
   - label: GITHUB
-    url: https://github.com/larry369
+    url: https://github.com
     external: true
   - label: EMAIL
     url: mailto:larrylai0306@gmail.com

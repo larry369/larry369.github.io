@@ -83,8 +83,9 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 
 ## 5. About 與內頁
 - 維持純黑底 `#000000` 與冷白字 `#f0f0fa`，不使用淺色模式
-- About：`.sx-profile-title` 大標題讀 `.Params.profile_title`（`ABOUT` / `關於我`），`.sx-profile-lead` 讀 `.Params.profile_lead`，不含 `//` 或 `MISSION`
-- 技術棧與經歷皆使用 `.sx-spec-sheet` + `.sx-spec-row` 的極簡雙欄細線列表：以 `range .Params.specs`、`range .Params.experience` 渲染；左欄 `.sx-spec-label`（mono / 小字 / 灰色，讀 `label`）、右欄 `.sx-spec-value`（大字 / 800 / 冷白，讀 `value`，`description` 用 `<p>` 一般字級）
+- About：`.sx-profile-title` 標題讀 `.Params.profile_title`（`ABOUT` / `關於我`），`.sx-profile-lead` 讀 `.Params.profile_lead`，不含 `//` 或 `MISSION`
+- About 字級刻意收斂（不要巨型招牌感）：`.sx-profile-title` 為 `clamp(2.4rem,5vw,4rem)`（640px 以下 `clamp(2rem,9vw,3rem)`）、`.sx-profile-section .sx-section-title` 為 `clamp(1.35rem,2.6vw,1.9rem)`、`.sx-spec-value` 為 `1.05rem / 600`（640px 以下 `1rem`）、`.sx-spec-value p` 與 `.sx-comms-copy` 約 `.88–.9rem`；`.sx-profile-section` 上下間距 `52px`（手機 `44px`）
+- 技術棧與經歷皆使用 `.sx-spec-sheet` + `.sx-spec-row` 的極簡雙欄細線列表：以 `range .Params.specs`、`range .Params.experience` 渲染；左欄 `.sx-spec-label`（mono / 小字 / 灰色，讀 `label`）、右欄 `.sx-spec-value`（克制字級 / 600 / 冷白，讀 `value`，`description` 用 `<p>` 一般字級）
 - 聯絡區 `.sx-comms-copy` 與按鈕分別讀 `.Params.contact_copy`、`.Params.contact_buttons`（label / url / external）；章節眉題與標題讀 `stack_*`、`experience_*`、`contact_*` 欄位
 - 列表頁、文章頁、遊戲頁移除 `//` 前綴與「發射紀錄 / 任務」文案；按鈕、標籤、箭頭一律使用 `→`
 - 列表/卡片/文章字級刻意克制：頁面標題 `clamp(2rem,5vw,3.6rem)`、列表標題 `1.35rem`、卡片標題 `1.35rem`、文章標題 `clamp(1.8rem,4.2vw,3rem)`、內文約 `.95rem`，避免巨型招牌感
@@ -93,15 +94,16 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 ## 6. 互動與動效
 - 使用原生 `IntersectionObserver` 做捲動淡入（`.reveal` → `.in`），位移 18px、時長 .7s；`baseof.html` 以 `no-js/js` class 切換，CSS 只在 `.js` 時隱藏 `.reveal`，確保 JS 未載入/未觸發時內容仍可見
 - 導覽在頂部保持透明，捲動超過 24px 後加上 `.scrolled`（較實底色 + 底線 + 陰影）；行動選單使用 `max-height/opacity` 動畫，並支援 ESC 關閉、點連結關閉、回到桌機寬度自動收合
+- About 首屏眉題／標題／引言各自帶 `reveal reveal-d1~d3` 做階梯淡入（不要在 `.sx-profile-hero` 整包加 `in`）；`.sx-kicker` 與各節 `.sx-eyebrow` 前置 1px 短線在 `.in` 後由 `scaleX(0)` 展開；`.sx-spec-row` 與聯絡按鈕隨-section `.in` 逐列/逐顆淡入（nth-child 延遲，hover 時歸零）；列 hover 僅做淡漸層底色、底線提亮與值右移 4px
 - Hero 背景保持靜態（不做 pan/zoom）；卡片圖片 hover 僅做輕微放大與去灰；列表列 hover 僅做小幅位移與箭頭滑動
 - Hover 只做填色、底線或箭頭位移 4–5px，不做誇張彈跳
-- 尊重 `prefers-reduced-motion`：停用 reveal 動畫、scroll cue 動畫與主要 transition
+- 尊重 `prefers-reduced-motion`：停用 reveal 動畫、About 的短線展開／逐列淡入、scroll cue 動畫與主要 transition
 
 ## 7. RWD 規範
 - 斷點：`1100px`（卡片 2 欄）、`860px`（手機導覽、hero/列表/頁尾直排）、`640px`（單欄、按鈕滿寬、縮小間距）、`420px`（品牌字與標題再收斂）
 - 手機導覽改漢堡選單；`.sx-mobile-menu` 預設可收合且不可點，展開時才可捲動/點擊
 - Hero/feature 在窄螢幕改為上下漸層遮罩，避免背景圖壓住文字；所有圖片/iframe 需可隨容器縮放（`img,video` max-width 100%，`.sx-game-frame` 使用 `svh`）
-- 窄螢幕左右留白放寬（`--pad:32px`，並用 `env(safe-area-inset-*)` 保護瀏海機）；`.sx-container`/`.sx-nav-inner` 明確套用左右 padding，Hero/feature/archive 內距拆成上下 padding，避免 shorthand 把左右 padding 吃掉而貼邊；首頁 feature/archive 的按鈕改左對齊的自然寬度（`min-width:220px`，不全寬貼邊），避免 `READ/EXPLORE` 按鈕突兀
+- 窄螢幕左右留白放寬（`--pad:32px`，並用 `env(safe-area-inset-*)` 保護瀏海機）；`.sx-container`/`.sx-nav-inner` 明確套用左右 padding；凡與 `.sx-container` 共用同一元素的 class（`.sx-profile-shell`、`.sx-article`）以及 Hero/feature/archive 的內距，都只能寫 `padding-top`/`padding-bottom` longhand，不可用 `padding: ... 0 ...` shorthand吃掉左右留白而貼邊；首頁 feature/archive 的按鈕改左對齊的自然寬度（`min-width:220px`，不全寬貼邊），避免 `READ/EXPLORE` 按鈕突兀
 - 列表、文章、spec row、post nav 在手機皆改單欄/直排，避免水平溢出
 
 ## 7. 開發防呆與紅線
@@ -141,6 +143,6 @@ description: 維護與擴充本專案（Hugo 個人網站）之 SpaceX 官網風
 - 首頁：`.sx-hero`, `.sx-hero-inner`, `.sx-hero-kicker`, `.sx-hero-title`, `.sx-hero-desc`, `.sx-scroll-cue`, `.sx-feature`, `.sx-feature-inner`, `.sx-feature-meta`, `.sx-feature-title`, `.sx-feature-summary`, `.sx-archive`, `.sx-archive-inner`, `.sx-archive-kicker`, `.sx-archive-title`
 - 通用：`.sx-container`, `.sx-section`, `.sx-kicker`, `.sx-eyebrow`, `.sx-section-title`, `.sx-actions`, `.sx-btn`, `.sx-btn-arrow`, `.sx-btn-ghost`, `.reveal`
 - 列表/內頁：`.sx-page-head`, `.sx-page-title`, `.sx-list`, `.sx-list-row`, `.sx-card-grid`, `.sx-card`, `.sx-article`, `.sx-article-title`, `.sx-prose`, `.sx-post-nav`
-- About：`.sx-profile-shell`, `.sx-profile-hero`, `.sx-profile-title`, `.sx-spec-sheet`, `.sx-spec-row`, `.sx-spec-label`, `.sx-spec-value`, `.sx-comms`
+- About：`.sx-profile-shell`, `.sx-profile-hero`, `.sx-profile-title`, `.sx-profile-lead`, `.sx-profile-section`, `.sx-section-head`, `.sx-spec-sheet`, `.sx-spec-row`, `.sx-spec-label`, `.sx-spec-value`, `.sx-comms`, `.sx-comms-copy`
 
 （本檔已依 RWD、導覽捲動狀態與輕量動效同步更新）
