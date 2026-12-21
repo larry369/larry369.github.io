@@ -8,9 +8,9 @@ tech:
   - extensions
 link: ''
 repo: https://github.com/larry369/skills-pocket-vscode
-image: ''
+image: /images/uploads/pasted-image-1797862541885.png
 featured: false
-draft: true
+draft: false
 ---
 
 核心功能
